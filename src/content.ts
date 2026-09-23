@@ -263,8 +263,8 @@ export const learnSections: {
     titleCn: '五行',
     en: [
       { p: 'Wood, Fire, Earth, Metal, Water. Despite the name, these are not building blocks like the Greek four elements. The earliest definition, in the [Book of Documents](https://ctext.org/shang-shu/great-plan) some three thousand years ago, describes them as behaviors: water soaks downward, fire flares upward, wood bends and straightens, metal yields and reshapes, earth takes seed and gives harvest. Think verbs, not substances.' },
-      { fig: 'elements' },
       { p: 'In the Warring States period, the philosopher [Zou Yan](https://en.wikipedia.org/wiki/Zou_Yan) used their cycle of conquest to explain the rise and fall of dynasties. By the Han dynasty, the five ran through everything: medicine, music, and the calendar itself.' },
+      { fig: 'elements' },
       { p: 'They relate in two cycles. In the generating cycle, each feeds the next: Wood fuels Fire, Fire makes Earth, Earth bears Metal, Metal carries Water, Water nourishes Wood. In the overcoming cycle, each keeps another in check: Water quenches Fire, Fire melts Metal, Metal cuts Wood, Wood breaks Earth, Earth dams Water. Overcoming is not destruction. It is restraint, and a healthy system needs both.' },
     ],
     cn: [

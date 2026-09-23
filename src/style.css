@@ -987,6 +987,7 @@ body.at-doc .links {
   line-height: 24px;
   letter-spacing: -0.2px;
 }
+.doc-en .doc-figure figcaption { line-height: 16px; }
 .doc-cn .doc-figure figcaption { letter-spacing: 0.2px; }
 /* The Five Elements graph — arrows take the secondary ink, glyphs their own
    element color (set inline), labels the text ink. */
