@@ -211,7 +211,7 @@ export const supportFaq: { en: AboutBlock[]; cn: AboutBlock[] } = {
  * renders as a reference link), small display title,
  * or a figure by name ('taiji' — the photo; 'elements' — the coded graph).
  */
-export type LearnBlock = { p?: string; sub?: string; fig?: 'taiji' | 'elements' | 'stems' | 'zodiac' | 'hours' | 'calendar' | 'mix' | 'elemix' | 'seasons' | 'lucky' | 'pillars' | 'daymaster' | 'terms' };
+export type LearnBlock = { p?: string; sub?: string; fig?: 'taiji' | 'elements' | 'stems' | 'zodiac' | 'hours' | 'calendar' | 'mix' | 'elemix' | 'seasons' | 'lucky' | 'pillars' | 'daymaster' | 'terms' | 'clash' };
 
 export const learnIntro = {
   sentenceEn: 'Every reading in Shiyun draws on systems formed over three thousand years of Chinese civilization.',
@@ -337,6 +337,25 @@ export const learnSections: {
     ],
   },
   {
+    id: 'clash',
+    nav: 'Clashing Zodiac',
+    navCn: '生肖相冲',
+    titleEn: 'Clashing Zodiac',
+    titleCn: '生肖相冲',
+    en: [
+      { p: 'You’ve just seen the twelve branches around the clock face. Every branch on that circle has one directly opposite, and those opposite pairs are said to clash: six pairs in all.' },
+      { p: 'The logic is position: directly opposite means facing away, two ends of one line. A clash is two contrary forces meeting head-on. And as it happens, these opposite pairs also line up with the overcoming cycle of the Five Elements. You’ll meet that again a little further down the page.' },
+      { fig: 'clash' },
+      { p: 'Put the animal faces back on and you get the almanac’s daily note: on a Horse day, the almanac marks a clash with the Rat. For someone born in a Rat year, tradition reads that day as running against your grain: a day to move gently rather than push. A clash is not a curse, just a headwind. Once you know it’s there, there’s nothing to fear.' },
+    ],
+    cn: [
+      { p: '刚才那张钟面上，每个地支都有一个正对面：子对午，丑对未，寅对申，卯对酉，辰对戌，巳对亥。正对的两支，叫「相冲」，六对，合称「六冲」。' },
+      { p: '冲的道理在方位：正对面，即方向相反，两头对望，互不相让。所以冲是「顶头碰上」的意思：两股走向相反的力量，正面相遇。而这份对立，恰好也暗合五行相克的原理，读到后面系统融合一章，你会再遇见它。' },
+      { fig: 'clash' },
+      { p: '换上生肖的面孔，就是老黄历上的「冲」字：子鼠对午马，日支是午的那天，便写「冲鼠」。属鼠的人遇上马日，传统上视为气场相逆的一天，行事宜缓不宜急。冲不是凶，只是逆着劲，知道了，就不必慌。' },
+    ],
+  },
+  {
     id: 'convergence',
     nav: 'System Convergence',
     navCn: '系统融合',
@@ -361,6 +380,7 @@ export const learnSections: {
       { fig: 'seasons' },
       { p: 'So every stem-branch pair becomes a particular meeting of forces: the first pair joins yang Wood with a Water branch; another joins yang Fire with a Fire branch. Sixty pairs, sixty different tempers. Whichever pair the day lands on, that is the day’s disposition. Time, which had only ever been a measure, now has character.' },
       { fig: 'lucky' },
+      { p: 'Now look back at the clashing pairs: the branches that face each other across the circle carry elements that overcome one another, Water against Fire, Wood against Metal. The circle’s geometry and the elements’ cycle land on the same lines.' },
       { p: 'The layers are now all in place. Every stem-branch pair carries a charge, an element, an image. One question remains: what do they have to do with you?' },
     ],
     cn: [
@@ -383,6 +403,7 @@ export const learnSections: {
       { fig: 'seasons' },
       { p: '到这里，每一对干支都成了一个具体的五行组合：甲子，是阳木遇上子水；丙午，是阳火遇上午火。六十甲子，就是六十种完全不同的五行搭配，各有各的脾气。轮到哪一天，哪一天就是那副样子。原本只是标记刻度的时间，走到这里，就有了自己的性格。' },
       { fig: 'lucky' },
+      { p: '现在回头看相冲那一节：正对的两支，五行恰好相克，子水对午火，寅木对申金。方位的对立与五行的相克，在同一张圆面上重合。' },
       { p: '至此，三层结合全部完成。一对干支，先天有阴阳，再带五行，又各具意象。\n剩下的问题只有一个：这些符号，和你有什么关系？' },
     ],
   },

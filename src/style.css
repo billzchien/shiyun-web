@@ -1462,6 +1462,15 @@ body.at-doc .links {
   .h-cell:hover .z-front { background: var(--shape-low); }
 }
 
+/* The six clashes (see clashFigure): the hours wheel held still. Every cell
+   shows its animal face-on, nothing turns or answers a click, and the six
+   lines take the Five Elements graph's overcoming stroke. */
+.clash-figure .c-cell { cursor: default; perspective: none; }
+.clash-figure .c-cell .z-back { transform: none; }
+.c-line { stroke: var(--text-secondary); stroke-width: 1; stroke-dasharray: 2 4; }
+.c-head { fill: var(--text-secondary); }
+.c-hub { fill: var(--bg); stroke: var(--text-secondary); stroke-width: 1; }
+
 /* ─── The lunisolar Venn (see calendar.ts) ────────────────────────────────── */
 /* Sun and moon arrive apart, slide together, and the Chinese calendar fades
    up in the lens they make. Geometry comes from calendar.ts; this file only

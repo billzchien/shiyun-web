@@ -16,7 +16,7 @@ import { aboutSections, almanacCaption, creditLinks, learnIntro, learnSections, 
 import { curled, elementsGraph } from './learn';
 import { initStems, stemsFigure } from './stems';
 import { initZodiac, zodiacFigure } from './zodiac';
-import { hoursFigure, initHours } from './hours';
+import { clashFigure, hoursFigure, initHours } from './hours';
 import { calendarFigure, mountCalendar } from './calendar';
 import { initMix, mixFigure } from './mix';
 import { elemixFigure, initElemix } from './elemix';
@@ -158,6 +158,7 @@ function learnBlock(b: LearnBlock, lang: 'en' | 'cn'): string {
   if (b.fig === 'lucky') return stemsFigure(lang, true);
   if (b.fig === 'zodiac') return zodiacFigure(lang);
   if (b.fig === 'hours') return hoursFigure(lang);
+  if (b.fig === 'clash') return clashFigure(lang);
   if (b.fig === 'calendar') return calendarFigure(lang);
   if (b.fig === 'mix') return mixFigure(lang);
   if (b.fig === 'elemix') return elemixFigure(lang);

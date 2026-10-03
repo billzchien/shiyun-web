@@ -122,3 +122,76 @@ export function initHours(root: HTMLElement) {
     if (i !== Number(fig.dataset.sel)) select(fig, i);
   });
 }
+
+/** A solid arrowhead at (x,y), pointing along `dir` (radians) — the Five
+ *  Elements graph's own head (see learn.ts), so the two read as one hand. */
+function headAt(x: number, y: number, dir: number): string {
+  const f = (n: number) => n.toFixed(2);
+  const tip = { x: x + 5 * Math.cos(dir), y: y + 5 * Math.sin(dir) };
+  const bx = x - 3 * Math.cos(dir);
+  const by = y - 3 * Math.sin(dir);
+  const nx = 3.5 * Math.cos(dir + Math.PI / 2);
+  const ny = 3.5 * Math.sin(dir + Math.PI / 2);
+  return `<path class="c-head" d="M ${f(tip.x)} ${f(tip.y)} L ${f(bx + nx)} ${f(by + ny)} L ${f(bx - nx)} ${f(by - ny)} Z" />`;
+}
+
+/** How far each clash line reaches from the centre: clear of the cells. */
+const CLASH_R = 132;
+
+/**
+ * The six clashes (Figma 1317:3179) — the Clashing Zodiac section's figure.
+ *
+ * The twelve hours wheel, held still: every cell already turned to its
+ * animal, no arc lit, nothing to click. Across the middle run six lines, one
+ * per opposite pair, in the Five Elements graph's overcoming stroke — dotted,
+ * with a head at BOTH ends, since a clash pushes from each side at once.
+ */
+export function clashFigure(lang: 'en' | 'cn'): string {
+  const arcs = Array.from({ length: 12 }, (_, i) => {
+    const deg = angleOf(i);
+    const a = polar(RING_R, deg - ARC_SPAN / 2);
+    const b = polar(RING_R, deg + ARC_SPAN / 2);
+    return `<path class="h-arc" fill="none" stroke-width="${STROKE}"
+        d="M ${a.x.toFixed(2)} ${a.y.toFixed(2)} A ${RING_R} ${RING_R} 0 0 1 ${b.x.toFixed(2)} ${b.y.toFixed(2)}" />`;
+  }).join('\n      ');
+
+  // One line per opposite pair: 子–午 through 巳–亥, each a head at both ends.
+  const lines = Array.from({ length: 6 }, (_, i) => {
+    const deg = angleOf(i);
+    const a = polar(CLASH_R, deg);
+    const b = polar(CLASH_R, deg + 180);
+    const out = Math.atan2(a.y - C, a.x - C);
+    return [
+      `<line class="c-line" x1="${a.x.toFixed(2)}" y1="${a.y.toFixed(2)}" x2="${b.x.toFixed(2)}" y2="${b.y.toFixed(2)}" />`,
+      headAt(a.x, a.y, out),
+      headAt(b.x, b.y, out + Math.PI),
+    ].join('');
+  }).join('\n      ');
+
+  const cells = BRANCHES.map((branch, i) => {
+    const p = polar(CELL_R, angleOf(i));
+    const animal = lang === 'cn' ? ANIMAL_CN[i] : ANIMAL_EN[i];
+    return `
+        <span class="h-cell c-cell" role="img" aria-label="${branch} · ${animal}"
+          style="left:${((p.x / BOX) * 100).toFixed(3)}%;top:${((p.y / BOX) * 100).toFixed(3)}%">
+          <span class="z-face z-back">${SIGN_SVG[BRANCH_ANIMAL[i]]}</span>
+        </span>`;
+  }).join('');
+
+  const label =
+    lang === 'cn'
+      ? '六冲：子午、丑未、寅申、卯酉、辰戌、巳亥，正对的两支相冲'
+      : 'The six clashes: each branch faces the one directly across the circle';
+
+  return `
+    <figure class="doc-figure hours-figure clash-figure" aria-label="${label}">
+      <div class="h-wheel">
+        <svg class="h-ring" viewBox="0 0 ${BOX} ${BOX}" aria-hidden="true">
+      ${arcs}
+      ${lines}
+          <circle class="c-hub" cx="${C}" cy="${C}" r="3" />
+        </svg>
+        ${cells}
+      </div>
+    </figure>`;
+}
