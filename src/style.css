@@ -2333,3 +2333,11 @@ body.no-anim *, body.no-anim { transition: none !important; }
   .wheel .clock { top: 68%; gap: 2px; }
   .clock .time { font-size: 22px; }
 }
+
+/* ─── Phone corners: the pill holds the right, so the mark returns to the
+   centre and the language circle takes the left corner it left behind. ─── */
+@media (max-width: 767px) {
+  .mark { left: calc(50% - var(--chrome-size) / 2); }
+  .lang-toggle,
+  body.app-soon .lang-toggle { right: auto; left: var(--edge); }
+}
