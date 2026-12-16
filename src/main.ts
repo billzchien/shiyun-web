@@ -324,6 +324,24 @@ function setLang(next: Lang) {
 
 langToggle.addEventListener('click', () => setLang(lang === 'en' ? 'cn' : 'en'));
 
+/** The header circles only exist for the keyboard and screen readers while
+ *  they are on screen (body.veiled, the doc pages); on home they stay out of
+ *  the tab order. */
+function syncHeaderFocus() {
+  const shown = body.classList.contains('veiled');
+  for (const el of [langToggle, getAppPill]) {
+    if (shown) {
+      el.removeAttribute('aria-hidden');
+      el.removeAttribute('tabindex');
+    } else {
+      el.setAttribute('aria-hidden', 'true');
+      el.setAttribute('tabindex', '-1');
+    }
+  }
+}
+new MutationObserver(syncHeaderFocus).observe(body, { attributes: true, attributeFilter: ['class'] });
+syncHeaderFocus();
+
 // ─── Routing ─────────────────────────────────────────────────────────────────
 
 let current: Route = 'home';
@@ -621,8 +639,9 @@ function centreLabel(id: string, smooth: boolean) {
 
 /**
  * Mobile, any doc page: reading on (scrolling down) sends the logo header and
- * main nav away — on About the section bar stays stuck to the top; any scroll
- * up brings the chrome back down. Desktop chrome never moves.
+ * main nav away and the section bar (About, Learn) takes the top in their
+ * place; any scroll up brings the chrome back down and the bar goes again,
+ * so the two navs never share the screen. Desktop chrome never moves.
  */
 let lastScrollY = 0;
 function chromeOnScroll() {

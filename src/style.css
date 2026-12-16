@@ -8,6 +8,7 @@
   --shape-lowest: #f2ebdd;
   --shape-medium: #c3b4a3;
   --accent: #001f90; /* set per current hour's element by JS */
+  --focus: #cb2308; /* Fire red: the CTAs' keyboard focus ring */
 
   --expressive: cubic-bezier(0.4, 0, 0, 1);
   --travel: 400ms;
@@ -17,6 +18,9 @@
   /* The page's side inset: the mark, the header's right-hand circles and the
      section rail all start here, so every edge in the chrome lines up. */
   --edge: 48px;
+  /* The corner circles' own inset — the same as --edge, except on phones,
+     where they sit 4px further out to optically meet the text below. */
+  --chrome-edge: var(--edge);
   /* Home links row: pt 40 + text 16 + pb 32. Subnav: pt 40 pb 20 (desktop). */
   --links-home-h: 88px;
   --subnav-top: 79px;
@@ -110,7 +114,7 @@ body.pulling { overflow: hidden; }
 .logotype { width: 191px; height: 40px; }
 .mark {
   position: absolute;
-  left: var(--edge);
+  left: var(--chrome-edge);
   top: var(--chrome-top);
   width: var(--chrome-size);
   height: var(--chrome-size);
@@ -142,13 +146,24 @@ body.veiled .mark {
    Only the visible mark stays a target (its click still bubbles to the link). */
 body.veiled .brand { pointer-events: none; }
 body.veiled .mark { pointer-events: auto; }
+/* Keyboard focus on every CTA (home circles, header pill, the preview
+   overlay's pill): a red ring, fully rounded, 2px off the edge. The radius
+   is set here too, so the ring stays round whatever the CTA's own shape. */
+.cta:focus-visible,
+.pill:focus-visible,
+.preview-pill:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+
 /* On home the logotype isn't a link — there is nowhere for it to go. */
 body.at-home .brand { pointer-events: none; }
 
 .pill {
   pointer-events: auto;
   position: absolute;
-  right: var(--edge);
+  right: var(--chrome-edge);
   top: var(--chrome-top);
   height: var(--chrome-size);
   display: flex;
@@ -179,7 +194,7 @@ body.veiled .pill { opacity: 1; scale: 1; visibility: visible; transition-delay:
 .lang-toggle {
   pointer-events: auto;
   position: absolute;
-  right: calc(var(--edge) + var(--pill-w, 93px) + 8px); /* steps left of the pill */
+  right: calc(var(--chrome-edge) + var(--pill-w, 93px) + 8px); /* steps left of the pill */
   top: var(--chrome-top);
   width: var(--chrome-size);
   height: var(--chrome-size);
@@ -206,7 +221,7 @@ body.veiled .pill { opacity: 1; scale: 1; visibility: visible; transition-delay:
 }
 .lang-toggle.en { letter-spacing: -0.2px; }
 /* While the Get app pill is hidden (app-soon) the toggle holds its corner. */
-body.app-soon .lang-toggle { right: var(--edge); }
+body.app-soon .lang-toggle { right: var(--chrome-edge); }
 body.veiled .lang-toggle { opacity: 1; scale: 1; visibility: visible; transition-delay: 0s; }
 @media (hover: hover) { .lang-toggle:hover { transform: scale(1.1); } }
 .lang-toggle:active { transform: scale(0.92); transition-duration: 150ms; }
@@ -772,7 +787,10 @@ body.app-soon .cta.getapp { background: var(--shape-lowest); color: var(--text);
   border-radius: 999px;
   background: none;
   color: #fffcf9;
-  font: inherit;
+  /* Named outright: a button's font must not fall back to the body's CN face. */
+  font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+  font-weight: 400;
+  font-variation-settings: 'opsz' 14, 'wdth' 100;
   font-size: 16px;
   line-height: 16px;
   cursor: pointer;
@@ -2201,8 +2219,8 @@ body.cyl .dof-bottom { opacity: 0; }
     flex-direction: row;
     align-items: center;
     gap: 24px;
-    margin-inline: auto;
-    /* Starts level with the mark, not at an inset of its own. */
+    /* Always from the left, level with the mark — About's few labels too,
+       not centred, so it reads like Learn's long bar. */
     padding: 0 var(--edge);
   }
   .section-nav a { white-space: nowrap; }
@@ -2237,6 +2255,17 @@ body.cyl .dof-bottom { opacity: 0; }
   }
   body.chrome-away .section-nav,
   body.chrome-away .section-veil { translate: 0 calc(-1 * var(--subnav-bottom)); }
+  /* The section bar only shows once the main nav has gone (chrome-away), so
+     the two never share the screen, and the page opens straight under the
+     main nav — no room held for it. !important: show/hide drive the bar's
+     opacity inline. */
+  .section-nav {
+    transition: opacity var(--fade) var(--expressive), translate var(--fade) var(--expressive),
+      top var(--fade) var(--expressive);
+  }
+  body:not(.chrome-away) .section-nav,
+  body:not(.chrome-away) .section-veil { opacity: 0 !important; pointer-events: none; }
+  .doc { padding-top: var(--subnav-bottom); }
 }
 
 /* Everything that travels during the home ⇄ doc handoff shares one clock.
@@ -2326,9 +2355,10 @@ body.no-anim *, body.no-anim { transition: none !important; }
     --subnav-top: 23px;
     --subnav-bottom: 99px;
   }
-  /* Link text bottoms out level with the pill (26 + 48 = 74): pt 35 / pb 25
-     keeps the row's 76 and the hairline at 99. */
-  body.at-doc .links { padding-top: 35px; padding-bottom: 25px; }
+  /* Link text centres on the corner circles (26 + 48 / 2 = 50, so the 16px
+     text runs 42–58): pt 19 / pb 41 keeps the row's 76 and the hairline
+     at 99. */
+  body.at-doc .links { padding-top: 19px; padding-bottom: 41px; }
 }
 
 /* ─── Reading condenses the row ───────────────────────────────────────────
@@ -2347,12 +2377,12 @@ body.no-anim *, body.no-anim { transition: none !important; }
   }
   body.chrome-compact.at-doc .links { padding-top: 22px; padding-bottom: 22px; }
 }
-/* Two tiers: the 80 logo band, then the links row — 8 + 14 + 16 = 38, so the
-   hairline lands at 118. */
+/* Two tiers: the logo band (circles 20–60), 60 of air, then the links row
+   — text at 120, 14 tall, 16 below — so the hairline lands at 150. */
 @media (max-width: 767px) {
   :root {
-    --subnav-top: 80px;
-    --subnav-bottom: 118px;
+    --subnav-top: 112px;
+    --subnav-bottom: 150px;
   }
   body.at-doc .links { padding-top: 8px; padding-bottom: 16px; }
 }
@@ -2362,29 +2392,29 @@ body.no-anim *, body.no-anim { transition: none !important; }
   :root {
     /* Footer links ride closer to the phone's bottom edge: 40 + 14 + 12. */
     --links-home-h: 66px;
-    /* The phone pulls every chrome edge in to 20. */
+    /* The phone pulls every chrome edge in to 20… */
     --edge: 20px;
+    /* …but the corner circles to 16: their round ink reads inset, so they
+       sit 4px out to line up optically with the text and links below. */
+    --chrome-edge: 16px;
     /* …and runs the corner circles a size down, centred in the 80px band. */
     --chrome-size: 40px;
     --chrome-top: 20px;
   }
-  /* Both link rows read a size down, and the top row hugs its labels on the
-     SAME 24 gap the section bar below it uses, so the two read as one system
-     rather than a 360 measure floating over a hugged one. */
+  /* Both link rows read a size down. The main row runs the full measure,
+     edge to edge: About starts level with the logo and the text, Privacy
+     ends level with the Get app pill, and the gaps between the four labels
+     are equal — the same in the home footer and the doc header. */
   .links a, .section-nav a { font-size: 14px; line-height: 14px; }
   .links {
-    width: fit-content;
-    gap: 24px;
-    padding-left: 0;
-    padding-right: 0;
+    width: auto;
+    gap: 0;
+    padding-left: var(--edge);
+    padding-right: var(--edge);
     padding-bottom: 12px;
-    /* Hugged, but on EQUAL columns: a shrink-wrapped grid of 1fr tracks
-       sizes every column to the widest label, so the four read as one
-       measure and the caret's travel between them is even. */
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 1fr;
+    justify-content: space-between;
   }
+  .links a { flex: none; }
   .ctas { margin-top: 40px; }
   .logotype { width: 152px; height: 32px; }
   .wheel .sign { width: 64%; top: 41.7%; }
@@ -2395,10 +2425,3 @@ body.no-anim *, body.no-anim { transition: none !important; }
   .clock .time { font-size: 22px; }
 }
 
-/* ─── Phone corners: the pill holds the right, so the mark returns to the
-   centre and the language circle takes the left corner it left behind. ─── */
-@media (max-width: 767px) {
-  .mark { left: calc(50% - var(--chrome-size) / 2); }
-  .lang-toggle,
-  body.app-soon .lang-toggle { right: auto; left: var(--edge); }
-}
