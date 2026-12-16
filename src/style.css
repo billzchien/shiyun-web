@@ -661,7 +661,8 @@ body.app-soon .cta.getapp { background: var(--shape-lowest); color: var(--text);
   position: fixed;
   inset: 0;
   z-index: 29;
-  overflow: hidden;
+  /* clip, not hidden: nothing (a focused button) can scroll the layer. */
+  overflow: clip;
   pointer-events: none;
 }
 .qr-layer.expanded { pointer-events: auto; }
@@ -698,29 +699,85 @@ body.app-soon .cta.getapp { background: var(--shape-lowest); color: var(--text);
   display: grid;
   place-items: center;
 }
-.qr-card img { width: 182px; height: 182px; }
-/* Bottom rank of the expanded state: the beta note centre, glass close right. */
-.qr-note, .qr-close {
+/* Both QRs sit stacked in the card; the chosen one shows. */
+.qr-card img {
+  grid-area: 1 / 1;
+  width: 182px;
+  height: 182px;
+  opacity: 0;
+  transition: opacity calc(var(--fade) / 2) var(--expressive);
+}
+/* Caption under the card (60px of air), white, CN over EN. Stacked like the
+   QRs; it only arrives with the expanded state. */
+.qr-caption {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 102.5px + 60px);
+  translate: -50% 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 14px;
+  color: #fffcf9;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity calc(var(--fade) / 2) var(--expressive);
+}
+.qr-caption .cn { font-weight: 500; line-height: 24px; }
+.qr-caption .en { font-weight: 400; line-height: 18px; letter-spacing: -0.2px; }
+.qr-layer[data-target='web'] .qr-card img[data-target='web'],
+.qr-layer[data-target='testflight'] .qr-card img[data-target='testflight'],
+.qr-layer.ready[data-target='web'] .qr-caption[data-target='web'],
+.qr-layer.ready[data-target='testflight'] .qr-caption[data-target='testflight'] { opacity: 1; }
+/* Bottom rank of the expanded state: the switch centre, glass close right. */
+.qr-switch, .qr-close {
   position: absolute;
   bottom: 40px;
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--fade) var(--expressive), transform 350ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-.qr-layer.ready .qr-note, .qr-layer.ready .qr-close { opacity: 1; pointer-events: auto; }
-/* One line of the small Latin voice, level with the close button's centre. */
-.qr-note {
+.qr-layer.ready .qr-switch, .qr-layer.ready .qr-close { opacity: 1; pointer-events: auto; }
+/* Glass track, 2px in; the chosen side is a pill in the circle's own color,
+   which slides across. */
+.qr-switch {
   left: 50%;
   translate: -50% 0;
-  margin: 0;
-  line-height: 48px;
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: -0.1px;
-  color: #fffcf9;
-  white-space: nowrap;
-  transition: opacity var(--fade) var(--expressive);
+  width: 287px;
+  height: 48px;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.4);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
 }
+.qr-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc(50% - 2px);
+  height: 44px;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: translate var(--travel) var(--expressive);
+}
+.qr-layer[data-target='testflight'] .qr-thumb { translate: 100% 0; }
+.qr-switch button {
+  position: relative;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: #fffcf9;
+  font: inherit;
+  font-size: 16px;
+  line-height: 16px;
+  cursor: pointer;
+}
+.qr-switch button[aria-pressed='true'] { cursor: default; }
 .qr-close {
   right: 40px;
   width: 48px;
@@ -738,8 +795,12 @@ body.app-soon .cta.getapp { background: var(--shape-lowest); color: var(--text);
 @media (hover: hover) { .qr-close:hover { transform: scale(1.1); } }
 .qr-close:active { transform: scale(0.92); transition-duration: 150ms; }
 @media (max-width: 767px) {
-  .qr-note, .qr-close { bottom: 20px; }
+  .qr-switch, .qr-close { bottom: 20px; }
   .qr-close { right: 20px; }
+}
+/* Too narrow to centre the switch clear of the close: it steps to the left. */
+@media (max-width: 479px) {
+  .qr-switch { left: 20px; translate: none; }
 }
 
 /* ─── Links row (footer ⇄ subnav) ──────────────────────────────────────────── */

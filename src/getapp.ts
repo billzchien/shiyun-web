@@ -1,21 +1,36 @@
 /**
- * The Get app flow (Figma "Get app" section, 1002:6437) — the Preview flow's
+ * The Get app flow (Figma "Download" section, 1450:2694) — the Preview flow's
  * sibling, without a player. HOVER swaps the wheel for a circle in the hour's
  * element color holding a white QR card; PRESS expands it to cover the screen
- * (same 400ms expressive ride), a note on the beta and a glass close arrive
- * on the bottom rank, and the logotype above turns inverse. Close/Esc reverses
- * everything back to the wheel.
+ * (same 400ms expressive ride), and the bottom rank brings a Web App /
+ * TestFlight switch and a glass close, with a two-line caption under the
+ * card. Close/Esc reverses everything back to the wheel.
  */
 
 const TRAVEL = 400;
 const FADE = 300;
+
 /**
- * Where the app lives for now: the TestFlight beta. The App Store listing is
- * still pending; when it lands, point this there, swap the QR (public/assets/
- * beta-link.svg) and the note under it, and turn 测试 Try out back into 下载
- * Get app (index.html, preview.ts).
+ * The two ways in, each with its own QR (public/assets) and caption. The App
+ * Store listing is still pending; when it lands, TestFlight gives way to it.
  */
-const APP_STORE_URL = 'https://testflight.apple.com/join/4Mw7bsSu';
+const TARGETS = {
+  web: {
+    url: 'https://app.myshiyun.com',
+    qr: 'webapp-link.svg',
+    alt: '时运网页版 Shiyun web app',
+    cn: '扫码后根据步骤添加到手机主屏幕',
+    en: 'Add Shiyun to Phone Home Screen',
+  },
+  testflight: {
+    url: 'https://testflight.apple.com/join/4Mw7bsSu',
+    qr: 'beta-link.svg',
+    alt: '时运测试版 Shiyun beta on TestFlight',
+    cn: '扫码安装苹果测试版',
+    en: 'Try Shiyun as an iOS app',
+  },
+} as const;
+type Target = keyof typeof TARGETS;
 
 type State = 'idle' | 'peek' | 'expanded';
 
@@ -23,13 +38,33 @@ export function initGetApp(button: HTMLElement, wheel: HTMLElement): { open: () 
   const layer = document.createElement('div');
   layer.className = 'qr-layer';
   layer.hidden = true;
+  const base = import.meta.env.BASE_URL;
+  const order: Target[] = ['web', 'testflight'];
   layer.innerHTML = `
     <div class="qr-circle">
       <div class="qr-card">
-        <img src="${import.meta.env.BASE_URL}assets/beta-link.svg" alt="时运测试版 Shiyun beta on TestFlight" draggable="false" />
+        ${order
+          .map(
+            (t) =>
+              `<img data-target="${t}" src="${base}assets/${TARGETS[t].qr}" alt="${TARGETS[t].alt}" draggable="false" />`
+          )
+          .join('')}
       </div>
+      ${order
+        .map(
+          (t) => `
+      <p class="qr-caption" data-target="${t}">
+        <span class="cn">${TARGETS[t].cn}</span>
+        <span class="en">${TARGETS[t].en}</span>
+      </p>`
+        )
+        .join('')}
     </div>
-    <p class="qr-note en">Currently open beta on TestFlight</p>
+    <div class="qr-switch" role="group" aria-label="获取方式 Ways to get Shiyun">
+      <span class="qr-thumb" aria-hidden="true"></span>
+      <button type="button" class="en" data-target="web">Web App</button>
+      <button type="button" class="en" data-target="testflight">TestFlight</button>
+    </div>
     <button class="qr-close" type="button" aria-label="关闭 Close">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" />
@@ -41,6 +76,18 @@ export function initGetApp(button: HTMLElement, wheel: HTMLElement): { open: () 
   const closeBtn = layer.querySelector<HTMLElement>('.qr-close')!;
 
   let state: State = 'idle';
+
+  /** Web App leads; the switch swaps QR and caption in place. */
+  function choose(t: Target) {
+    layer.dataset.target = t;
+    layer.querySelectorAll<HTMLButtonElement>('.qr-switch button').forEach((b) =>
+      b.setAttribute('aria-pressed', String(b.dataset.target === t))
+    );
+  }
+  choose('web');
+  layer.querySelectorAll<HTMLButtonElement>('.qr-switch button').forEach((b) =>
+    b.addEventListener('click', () => choose(b.dataset.target as Target))
+  );
 
   function boxAtWheel() {
     const r = wheel.getBoundingClientRect();
@@ -109,12 +156,12 @@ export function initGetApp(button: HTMLElement, wheel: HTMLElement): { open: () 
 
   /**
    * The one entry every Get app button shares: a phone can't scan its own
-   * screen, so touch devices go straight to the link; everyone else gets the
-   * QR takeover.
+   * screen, so touch devices go straight to the web app (it installs to the
+   * Home Screen from there); everyone else gets the QR takeover.
    */
   function open() {
     if (!hoverable.matches) {
-      window.location.href = APP_STORE_URL;
+      window.location.href = TARGETS.web.url;
       return;
     }
     expand();

@@ -37,9 +37,9 @@ const docBody = document.getElementById('docBody')!;
 const caret = document.getElementById('caret')!;
 const subnavRule = document.getElementById('subnavRule')!;
 
-/** The app is offered as a TestFlight beta for now (see getapp.ts), so the
- *  entries are up: the header pill, the QR flow, the preview overlay's pill,
- *  and the home CTA as 测试 Try out. Flip to false to fold them all away
+/** The app is offered as a web app and a TestFlight beta (see getapp.ts), so
+ *  the entries are up: the header pill, the QR flow, the preview overlay's
+ *  pill, and the home CTA as 下载 Get app. Flip to false to fold them all away
  *  behind an inert 即将上架 Soon (see body.app-soon in style.css). */
 const APP_LIVE = true;
 
@@ -105,16 +105,30 @@ const aboutBlock = (b: AboutBlock, lang: 'en' | 'cn' = 'en') => {
   return `${b.head ? `<p class="learn-sub">${set(b.head)}</p>` : ''}<p>${body}</p>`;
 };
 
+/** An intro section's first paragraph takes Learn's big-sentence voice. */
+const aboutColumn = (list: AboutBlock[], lang: 'en' | 'cn', intro?: true) =>
+  list
+    .map((b, i) =>
+      intro && i === 0 && b.text && !b.head
+        ? `<p class="learn-sentence">${set(b.text)}</p>`
+        : aboutBlock(b, lang)
+    )
+    .join('');
+
 const ABOUT_HTML = aboutSections
   .map(
     (s) => `
-    <section class="doc-section" id="${s.id}">
+    <section class="doc-section${s.intro ? ' learn' : ''}" id="${s.id}">${
+      s.intro
+        ? ''
+        : `
       <header class="doc-title">
         <span class="cn">${esc(s.titleCn)}</span>
         <span class="en">${esc(s.titleEn)}</span>
-      </header>
-      <div class="doc-en en">${s.en.map((b) => aboutBlock(b, 'en')).join('')}</div>
-      <div class="doc-cn">${s.cn.map((b) => aboutBlock(b, 'cn')).join('')}</div>
+      </header>`
+    }
+      <div class="doc-en en">${aboutColumn(s.en, 'en', s.intro)}</div>
+      <div class="doc-cn">${aboutColumn(s.cn, 'cn', s.intro)}</div>
     </section>`
   )
   .join('');

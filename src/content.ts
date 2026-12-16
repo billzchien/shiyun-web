@@ -66,6 +66,9 @@ export const aboutSections: {
   navCn: string;
   titleCn: string;
   titleEn: string;
+  /** Opens like Learn: no display title (the subnav still jumps here), and
+   *  the first paragraph of each column set as the big sentence. */
+  intro?: true;
   en: AboutBlock[];
   cn: AboutBlock[];
 }[] = [
@@ -75,13 +78,14 @@ export const aboutSections: {
     navCn: '时运',
     titleCn: '时运',
     titleEn: 'The App',
+    intro: true,
     en: [
-      { text: 'Shiyun is a free bilingual app that reads your birth chart to tell you which days and hours are favorable for you, based on the traditional Chinese calendar.' },
-      { head: 'Daily reading', text: 'Each day carries one of the Five Elements. How it interacts with your core element decides whether the day runs Clear, Mild, or Turbulent for you, with guidance written for that exact combination.' },
-      { head: 'Hourly tiers', text: 'The twelve traditional hours of the day each rise and fall differently for you. Shiyun marks them Flowing, Still, or Friction, so you know how each hour sits with your chart.' },
-      { head: 'What the day favors', text: 'The almanac’s classic guidance on what suits a day and what doesn’t: weddings, moving, opening a business, travel. Drawn from the day itself, ordered to sit closest to your chart.' },
-      { head: 'Directions of the day', text: 'Wealth, fortune, and joy each rest in a different direction every day. Open the live compass and see where they sit from where you stand.' },
-      { head: 'Day search', text: 'Have something planned? Pick the occasion — a wedding, a move, opening a business — set a range of months, and Shiyun finds the days the almanac favors for it, keeping only those that don’t run turbulent for you.' },
+      { text: 'Shiyun is your very own Chinese almanac. It’s free, bilingual, and calculated based on your birth chart.' },
+      { head: 'Daily element summary', text: 'Each day carries one of the Five Elements. How it meets your core element sets the day as Clear, Mild, or Turbulent for you, with guidance written for that exact pairing.' },
+      { head: 'Hourly tiers', text: 'The twelve traditional hours of the day rise and fall differently for you. Shiyun marks each one Flowing, Still, or Friction, so you can see how every hour sits with your chart.' },
+      { head: 'What the day favors', text: 'The almanac’s classic guidance on what suits a day and what doesn’t: weddings, moving, opening a business, travel. It comes from the day itself and is ordered to sit closest to your chart.' },
+      { head: 'Directions of the day', text: 'Wealth, blessing, and joy each rest in a different direction every day. Open the live compass and see where they sit from where you stand.' },
+      { head: 'Day search', text: 'Have something planned? Pick the occasion, such as a wedding, a move, or opening a business, and a range of months. Shiyun finds the days the almanac favors for it and keeps only the ones that don’t run Turbulent for you.' },
       { head: 'Your chart', text: 'Your Four Pillars, core element, and zodiac sign, laid out in one place.' },
     ],
     cn: [
@@ -103,9 +107,9 @@ export const aboutSections: {
     en: [
       { text: 'For over a thousand years, the Chinese almanac has given time its texture. When to build, when to marry, when to begin a journey.' },
       { fig: 'almanac' },
-      { text: 'But for centuries, the almanac on the wall came in one version. One book, one verdict, written for everyone and no one in particular. In the original system, a day’s character was never absolute. It always depended on who was asking.' },
-      { text: 'Shiyun restores that lost half of the tradition. Enter your birth moment once, and the almanac recalculates around you. The same date can read Clear for one person and Turbulent for another. This is how it was always meant to work.' },
-      { text: 'Whether you grew up with an almanac in the house or are just now discovering the system, Shiyun reads it for you, in both languages, side by side.' },
+      { text: 'But the almanac on the wall came in one version: one book, one verdict, written for everyone and no one in particular. The fuller practice of choosing days went further. A date was weighed against the birth chart of the person who would use it.' },
+      { text: 'Shiyun brings that half of the tradition back. Enter your birth moment once, and the almanac recalculates around you. The same date can be Clear for one person and Turbulent for another.' },
+      { text: 'Whether you grew up with an almanac in the house or are just now discovering the system, Shiyun works it out for you, in Chinese or English.' },
     ],
     cn: [
       { text: '老墙上的黄历，一页页撕了上千年。盖房要选动土日，成亲要挑嫁娶期，出远门前总要先翻一翻——中国人的日子，早就在这一页页黄历里，分出了轻重缓急。' },
@@ -122,12 +126,12 @@ export const aboutSections: {
     titleCn: '计算方式',
     titleEn: 'The Calculation',
     en: [
-      { text: 'A traditional almanac gives everyone the same reading. Shiyun doesn’t.' },
-      { text: 'When you set up your profile, you enter your birth date and hour. From these, Shiyun derives your Four Pillars: your birth chart in the Chinese tradition, a unique coordinate in time that belongs only to you.' },
-      { text: 'At the heart of your chart is your day master: your elemental identity. It defines whether you are Wood, Fire, Earth, Metal, or Water, and how you relate to the energy of each passing day.' },
-      { text: 'Shiyun reads each day’s element against your day master. A day whose element nourishes yours reads as favorable. A day that works against it calls for care. A day that clashes with your zodiac sign says: save the big moves for later.' },
-      { text: 'Shiyun goes one level deeper than the day. Tradition divides each day into twelve two-hour periods, and each period carries its own element. The day is not twelve equal slices. It is twelve distinct qualities of time. Shiyun applies the same method one level down: each period’s element is read against your day master, and each period is weighed against the character of the day itself. Together, these tell you how the hour sits with you. Even within a single day, there is a time to act and a time to be still.' },
-      { text: 'Every reading you see is calculated this way, for you alone. All calculations happen locally on your device. Your birth information never leaves your phone.' },
+      { text: 'A traditional almanac gives everyone the same answer. Shiyun doesn’t.' },
+      { text: 'When you set up your profile, you enter your birth date and hour. From these, Shiyun derives your Four Pillars: your birth chart in the Chinese tradition, a coordinate in time that belongs only to you.' },
+      { text: 'At the heart of your chart is your core element, which the tradition calls the Day Master. It is Wood, Fire, Earth, Metal, or Water, and it shapes how you relate to the energy of each passing day.' },
+      { text: 'Shiyun weighs each day’s element against your core element. A day whose element nourishes yours leans favorable. A day that works against it calls for care. A day that clashes with your zodiac sign runs Turbulent: save the big moves for later.' },
+      { text: 'Shiyun goes one level deeper than the day. Tradition divides each day into twelve two-hour periods, and each period carries its own element. The day is not twelve equal slices. It is twelve distinct qualities of time. Shiyun applies the same method one level down: each period’s element is weighed against your core element and against the character of the day itself. Together, these show how the hour sits with you. Even within a single day, there is a time to act and a time to be still.' },
+      { text: 'Every result you see is calculated this way, for you alone. All calculations happen on your device, and your birth information never leaves it.' },
     ],
     cn: [
       { text: '传统黄历人人相同，时运却因人而异。' },
@@ -145,7 +149,7 @@ export const aboutSections: {
     titleCn: '幕后名录',
     titleEn: 'Credit',
     en: [
-      { text: 'Shiyun is designed and built by designer Zheng Jian, who goes by [Bill Chien]. The calendar numerals are set in Brice Black, a typeface by Indonesian graphic designer [Cahya Sofyan], who generously let me use it in Shiyun.' },
+      { text: 'Shiyun is designed and built by Zheng Jian, a designer who goes by [Bill Chien]. The calendar numerals are set in Brice Black, a typeface by Indonesian graphic designer [Cahya Sofyan], who generously licensed it for Shiyun.' },
     ],
     cn: [
       { text: '时运由设计师 [Bill Chien] 一人设计与开发。日历上的大数字使用 Brice Black，由印度尼西亚平面设计师 [Cahya Sofyan] 设计。感谢他慷慨允许时运使用这套字体。' },
@@ -178,6 +182,10 @@ export const supportFaq: { en: AboutBlock[]; cn: AboutBlock[] } = {
       head: 'How do I change my birth information?',
       text: 'Open your profile page and tap Birthday in the menu.',
     },
+    {
+      head: 'Why isn’t Shiyun on the App Store?',
+      text: 'We tried, over several rounds of App Store review. Apple placed Shiyun in a category of apps it limits, alongside astrology and fortune-telling. We chose not to change what it is to get through review. The web app lets you use Shiyun on iPhone or Android without going through a store. Because iPhone limits what web apps can do, a few parts of the layout look slightly different from the original app. The top bar, for example, sits a little lower.',
+    },
   ],
   cn: [
     { text: '这里是大家最常问的问题。如果没有你想问的，欢迎发邮件至 hello@myshiyun.com，我们会尽快回复。' },
@@ -200,6 +208,10 @@ export const supportFaq: { en: AboutBlock[]; cn: AboutBlock[] } = {
     {
       head: '我的出生信息安全吗？',
       text: '你的出生信息只保存在本机，不上传、不联网。卸载应用即完全清除，无法恢复。',
+    },
+    {
+      head: '时运为什么没有上架 App Store？',
+      text: '我们尝试过。时运历经数轮 App Store 审核，苹果最终将其归入限制上架的占卜类应用。我们不愿为过审改变它的本来面目，因此改以网页版发布。受 iPhone 对网页应用的限制，部分版式与原生应用略有不同，例如顶部栏位置稍低。',
     },
   ],
 };
