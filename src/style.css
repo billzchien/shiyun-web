@@ -87,6 +87,9 @@ img, svg { display: block; }
 /* Deterrents, not protection: no text selection anywhere except the contact
    email, and no dragging artwork off the page. (View-source still exists.) */
 body { user-select: none; -webkit-user-select: none; }
+/* No grey press wash: Safari on iPhone shades whatever a finger lands on.
+   The CTAs carry their own pressed state (the scale-down). */
+* { -webkit-tap-highlight-color: transparent; }
 .selectable { user-select: text; -webkit-user-select: text; }
 img, svg { -webkit-user-drag: none; }
 
