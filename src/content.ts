@@ -55,7 +55,14 @@ export const navLabels: Record<'en' | 'cn', Record<string, string>> = {
 /** About page — four sections; a block with a `head` renders as 小标题 + body. */
 /** A block of About/Support copy: a paragraph with an optional small title,
  *  or a figure by name ('almanac' — the old almanac photo in Our Story). */
-export type AboutBlock = { head?: string; text?: string; fig?: 'almanac' };
+export type AboutBlock = {
+  head?: string;
+  text?: string;
+  fig?: 'almanac';
+  /** An uncaptioned product photo from public/assets/about/, with its alt. */
+  photo?: string;
+  alt?: string;
+};
 
 /** The almanac photo's caption and alt text, per language. */
 export const almanacCaption = { en: 'Traditional Chinese almanac', cn: '传统黄历' };
@@ -81,19 +88,27 @@ export const aboutSections: {
     intro: true,
     en: [
       { text: 'Shiyun is your very own Chinese almanac. It’s free, bilingual, and calculated based on your birth chart.' },
+      { photo: '1.jpg', alt: 'Someone in a striped sweater holding up Shiyun on an iPhone' },
       { head: 'Daily element summary', text: 'Each day carries one of the Five Elements. How it meets your core element sets the day as Clear, Mild, or Turbulent for you, with guidance written for that exact pairing.' },
+      { photo: '2.jpg', alt: 'Three phones showing the day’s element in brown, blue and red' },
       { head: 'Hourly tiers', text: 'The twelve traditional hours of the day rise and fall differently for you. Shiyun marks each one Flowing, Still, or Friction, so you can see how every hour sits with your chart.' },
       { head: 'What the day favors', text: 'The almanac’s classic guidance on what suits a day and what doesn’t: weddings, moving, opening a business, travel. It comes from the day itself and is ordered to sit closest to your chart.' },
+      { photo: '3.jpg', alt: 'A hand holding a phone open to the directions compass' },
       { head: 'Directions of the day', text: 'Wealth, blessing, and joy each rest in a different direction every day. Open the live compass and see where they sit from where you stand.' },
+      { photo: '4.jpg', alt: 'Five screens of day search, in red' },
       { head: 'Day search', text: 'Have something planned? Pick the occasion, such as a wedding, a move, or opening a business, and a range of months. Shiyun finds the days the almanac favors for it and keeps only the ones that don’t run Turbulent for you.' },
       { head: 'Your chart', text: 'Your Four Pillars, core element, and zodiac sign, laid out in one place.' },
     ],
     cn: [
       { text: '时运是一款免费双语App，以传统中国历法智慧为依据，结合你的专属生辰八字，分别为你呈现每日整体行运状态参考与当日各时辰的行事指引。' },
+      { photo: '1.jpg', alt: '穿条纹毛衣的人举着打开时运的手机' },
       { head: '今日运势', text: '当日天干五行与你日主的生克关系，决定这一天对你而言的气场吉凶。逐日生成的专属断语，配合黄道十二神与生肖冲煞，给你当天的整体参照。' },
+      { photo: '2.jpg', alt: '三部手机分别显示棕、蓝、红三种当日五行' },
       { head: '时辰吉凶', text: '一天十二时辰，各有气场起伏。时运按你的八字逐时推算，标注出吉时、平随时与需谨慎的时段，帮你挑对做事的时机。' },
       { head: '每日宜忌', text: '承接传统黄历宜忌体系，重要事项提前参考，条目按你的专属节律优先展示。' },
+      { photo: '3.jpg', alt: '手握打开方位罗盘的手机' },
       { head: '方位神', text: '财神、福神、喜神，每日所在方位不同。打开罗盘，实时对照当下朝向。' },
+      { photo: '4.jpg', alt: '五张红色吉日查询界面' },
       { head: '吉日查询', text: '如果想找一个适合你的日子，输入日期范围，时运按你的命盘筛选出该时间段内对你而言气场适配的吉日，提前安排，心中有数。' },
       { head: '个人命盘', text: '你的四柱、日主、生肖与五行格局，一目了然。' },
     ],

@@ -1056,6 +1056,9 @@ body.at-doc .links {
   );
 }
 .curl-strip:first-child { position: relative; } /* gives the box its height */
+/* About's product photos come in mixed shapes (4:3, 7:5); the box's own
+   aspect ratio sets the height instead, and each photo crops to it. */
+.doc-photo .curl-strip:first-child { position: absolute; }
 .curl-strip img,
 .curl-strip svg {
   display: block;

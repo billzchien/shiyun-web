@@ -99,6 +99,14 @@ const aboutBlock = (b: AboutBlock, lang: 'en' | 'cn' = 'en') => {
       )}
       <figcaption>${esc(almanacCaption[lang])}</figcaption>
     </figure>`;
+  if (b.photo)
+    return `
+    <figure class="doc-figure doc-photo">
+      ${curled(
+        `<img src="${import.meta.env.BASE_URL}assets/about/${b.photo}" alt="${esc(b.alt ?? '')}" draggable="false" />`,
+        '1400/1000' // Figma's 600×429 slot; each photo crops to it
+      )}
+    </figure>`;
   const body = set(b.text ?? '').replace(/\[([^\]]+)\]/g, (_, name: string) => {
     return `<a class="doc-link" href="${creditLinks[name] ?? '#'}" target="_blank" rel="noopener">${name}</a>`;
   });
