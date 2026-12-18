@@ -104,7 +104,7 @@ const aboutBlock = (b: AboutBlock, lang: 'en' | 'cn' = 'en') => {
     <figure class="doc-figure doc-photo">
       ${curled(
         `<img src="${import.meta.env.BASE_URL}assets/about/${b.photo}" alt="${esc(b.alt ?? '')}" draggable="false" />`,
-        '1400/1000' // Figma's 600×429 slot; each photo crops to it
+        b.ratio ?? 'auto' // the photo's own shape: shown whole, not cropped
       )}
     </figure>`;
   const body = set(b.text ?? '').replace(/\[([^\]]+)\]/g, (_, name: string) => {
