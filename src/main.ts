@@ -370,11 +370,26 @@ function setLang(next: Lang) {
 
 langToggle.addEventListener('click', () => setLang(lang === 'en' ? 'cn' : 'en'));
 
-/** The header circles only exist for the keyboard and screen readers while
- *  they are on screen (body.veiled, the doc pages); on home they stay out of
- *  the tab order. */
+/** The header circles (and the logo link) only exist for the keyboard and
+ *  screen readers while they are on screen (body.veiled, the doc pages); on
+ *  home they stay out of the tab order. */
 function syncHeaderFocus() {
   const shown = body.classList.contains('veiled');
+  // Home's logotype is not a link (nowhere to go): out of the tab order there.
+  const brand = document.getElementById('brandHome')!;
+  if (shown) brand.removeAttribute('tabindex');
+  else brand.setAttribute('tabindex', '-1');
+  // And the reverse: home's two circles are hidden under a page, so they
+  // leave the tab order (a ring on them would be invisible).
+  for (const el of document.querySelectorAll<HTMLElement>('.home .cta')) {
+    if (shown) {
+      el.setAttribute('aria-hidden', 'true');
+      el.setAttribute('tabindex', '-1');
+    } else {
+      el.removeAttribute('aria-hidden');
+      el.removeAttribute('tabindex');
+    }
+  }
   for (const el of [langToggle, getAppPill]) {
     if (shown) {
       el.removeAttribute('aria-hidden');
@@ -418,6 +433,33 @@ function placeCaret(route: Route) {
   // slide (spreading out) when this runs, and the caret belongs at the end.
   const row = links.getBoundingClientRect();
   caret.style.left = `${row.left + link.offsetLeft + link.offsetWidth / 2 - 4}px`;
+}
+
+/**
+ * Arriving from home, the caret sits out the ride (hidden) and enters once
+ * everything has landed: it RISES out of the hairline, cropped at the line —
+ * its tip first. Snapped to its link first, with no sideways slide.
+ */
+function riseCaret(g: number) {
+  caret.classList.add('waiting');
+  window.setTimeout(() => {
+    caret.classList.remove('waiting');
+    if (g !== gen) return;
+    caret.style.transition = 'none';
+    placeCaret(current);
+    caret.getBoundingClientRect();
+    caret.style.transition = '';
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // In step: as it rises d px, its bottom d px are clipped, so all that
+    // shows is what has cleared the line.
+    caret.animate(
+      [
+        { translate: '0 4px', clipPath: 'inset(0 0 4px 0)' },
+        { translate: '0 0', clipPath: 'inset(0 0 0 0)' },
+      ],
+      { duration: FADE, easing: 'cubic-bezier(0, 0, 0.2, 1)' },
+    );
+  }, ARRIVE);
 }
 
 /** FLIP the links row between its two slots, measured off the first link. */
@@ -505,8 +547,8 @@ function enterDoc(route: Exclude<Route, 'home'>) {
   // and page start up slowly beneath them (--arrive-ease), so the incoming
   // page never crosses the outgoing clock.
   body.classList.add('veiled');
-  // The hairline and caret belong TO the row: they resolve on its clock, not
-  // after it — held back they read as a second, late arrival. Set BEFORE the
+  // The hairline belongs TO the row: it resolves on its clock, not after it
+  // (the caret is the one exception — see riseCaret). Set BEFORE the
   // flip: chrome-in carries the arrival curve, and the first layout read
   // below (placeCaret) starts the transitions with whatever is set by then.
   body.classList.remove('chrome-exit');
@@ -519,6 +561,7 @@ function enterDoc(route: Exclude<Route, 'home'>) {
   doc.classList.add('traveling');
   doc.style.transform = '';
   placeCaret(route);
+  riseCaret(g);
   window.setTimeout(() => {
     if (g !== gen) return;
     doc.classList.remove('traveling');
@@ -611,6 +654,7 @@ function navigate(route: Route, push: boolean) {
 /** Deep links and back/forward while veiled: settle the state without motion. */
 function applyInstant(route: Route) {
   gen++;
+  caret.classList.remove('waiting');
   for (const el of riders) {
     el.classList.remove('traveling', 'leaving');
     el.style.transform = '';

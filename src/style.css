@@ -232,14 +232,23 @@ body.veiled .mark {
    Only the visible mark stays a target (its click still bubbles to the link). */
 body.veiled .brand { pointer-events: none; }
 body.veiled .mark { pointer-events: auto; }
-/* Keyboard focus on every CTA (home circles, header pill, the preview
-   overlay's pill): a red ring, fully rounded, 2px off the edge. The radius
-   is set here too, so the ring stays round whatever the CTA's own shape. */
-.cta:focus-visible,
-.pill:focus-visible,
-.preview-pill:focus-visible {
+/* Keyboard focus, everywhere: one red ring, fully rounded, 4px off the edge
+   (the CTAs' ring, given room). The radius is set with it, so the ring is a
+   pill or a circle whatever the element's own shape — a text link, the
+   logo, a segment, a circle button. Pointer clicks show no ring. Raised
+   with :root so the buttons that start from `all: unset` (Learn's steppers,
+   cells, segments — single-class rules later in the file) keep it. */
+:root :focus-visible {
   outline: 2px solid var(--focus);
-  outline-offset: 2px;
+  outline-offset: 4px;
+  border-radius: 999px;
+}
+/* The brand link's own box is the (hidden) centred logotype; on a page the
+   visible logo is the corner mark, so the ring goes round the mark. */
+body.veiled .brand:focus-visible { outline: none; }
+body.veiled .brand:focus-visible .mark {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
   border-radius: 999px;
 }
 
@@ -368,6 +377,8 @@ body.lang-cn .doc-updated.en { display: none; }
 }
 /* Riding with the row, it is placed at its new link without sliding there. */
 .subnav-rule.traveling .caret { transition: none; }
+/* Arriving from home it sits out the ride, then rises (riseCaret). */
+.caret.waiting { visibility: hidden; }
 /* The BAND is opaque page colour: it must clear the moment you leave, or it
    masks the top of the home stage for the whole ride and the wheel arrives
    with its crown cut off. The hairline and caret keep theirs through the
@@ -2169,7 +2180,6 @@ body.at-doc .links {
 }
 .bc-person.on { color: var(--text-inverse); cursor: default; }
 @media (hover: hover) { .bc-person:not(.on):hover { opacity: 0.6; } }
-.bc-person:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 /* ── Day master: stacked layers, crossfaded; each sign with its mark ── */
 .bc-master-fig { padding-top: 24px; }
 .bc-master-fig .bc-stage { position: relative; }
