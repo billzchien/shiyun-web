@@ -288,7 +288,7 @@ export class HourWheel {
   /** Re-reads the clock; re-paints the ring/animal only when the 时辰 turns. */
   update(now: Date) {
     const pad = (n: number) => String(n).padStart(2, '0');
-    this.rollTo(`${now.getHours()}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`);
+    this.rollTo(`${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`);
 
     // How far into the current 时辰 (two hours from an odd hour), to the second.
     const secs = ((now.getHours() + 1) % 24) * 3600 + now.getMinutes() * 60 + now.getSeconds();
