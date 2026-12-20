@@ -3,7 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#fffcf9" />
+    <meta name="theme-color" content="#fffcf9" data-base="#fffcf9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#120a01" data-base="#120a01" media="(prefers-color-scheme: dark)" />
     <title>时运 Shiyun</title>
     <meta name="description" content="时运 Shiyun — Four Pillars daily guidance, entirely on your device." />
     <link rel="icon" href="./assets/logo/favicon.svg" type="image/svg+xml" />
@@ -19,6 +20,19 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="时运 Shiyun logotype" />
     <meta name="twitter:card" content="summary_large_image" />
+    <!-- Home's intro (src/intro.ts) plays from a hidden stage: hide it before
+         first paint, but only when the visit lands on home and motion is
+         welcome. The timeout is a safety net if the app script never runs. -->
+    <script>
+      (function () {
+        var seg = location.pathname.replace(/\/+$/, '').split('/').pop();
+        if (/^(about|learn|support|privacy)$/.test(seg)) return;
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var root = document.documentElement;
+        root.classList.add('intro');
+        setTimeout(function () { root.classList.remove('intro'); }, 4000);
+      })();
+    </script>
   </head>
   <body>
     <!-- Fixed chrome: header (logotype ⇄ mark + small Get app), and the subnav

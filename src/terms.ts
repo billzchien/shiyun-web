@@ -25,7 +25,8 @@ const badge = (key: string, lang: string) => {
   // resolve to the first one's outline — and the figure lives TWICE, once
   // per language column, so the id carries the language too: a clip that
   // resolves into the hidden column draws thick and cropped in Safari.
-  return raw.replace(/bgClip/g, `bgClip-${lang}-${key}`);
+  // Paper-colored details print in the page color, so they hold in dark mode.
+  return raw.replace(/bgClip/g, `bgClip-${lang}-${key}`).replace(/fill="#fffcf9"/gi, 'fill="var(--bg)"');
 };
 
 /**

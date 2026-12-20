@@ -1,5 +1,36 @@
-/* ─── Tokens (light mode; mirrored from the app's theme/tokens.ts) ─────────── */
+/* ─── Tokens (mirrored from the app's theme/tokens.ts) ─────────────────────── */
+/* Every color token is a registered <color>, so a change to it can FADE:
+   the hour turning (a new element), or the system flipping light/dark.
+   html.tokens-live is added by main.ts after first paint, so the page never
+   fades in from the defaults on load. */
+@property --bg { syntax: '<color>'; inherits: true; initial-value: #fffcf9; }
+@property --text { syntax: '<color>'; inherits: true; initial-value: #120a01; }
+@property --text-secondary { syntax: '<color>'; inherits: true; initial-value: #6c655f; }
+@property --text-inverse { syntax: '<color>'; inherits: true; initial-value: #fffcf9; }
+@property --shape-low { syntax: '<color>'; inherits: true; initial-value: #e2d8cc; }
+@property --shape-lowest { syntax: '<color>'; inherits: true; initial-value: #f2ebdd; }
+@property --shape-medium { syntax: '<color>'; inherits: true; initial-value: #c3b4a3; }
+@property --card { syntax: '<color>'; inherits: true; initial-value: #faf6ee; }
+@property --el-wood { syntax: '<color>'; inherits: true; initial-value: #23680c; }
+@property --el-fire { syntax: '<color>'; inherits: true; initial-value: #cb2308; }
+@property --el-earth { syntax: '<color>'; inherits: true; initial-value: #692d25; }
+@property --el-metal { syntax: '<color>'; inherits: true; initial-value: #866132; }
+@property --el-water { syntax: '<color>'; inherits: true; initial-value: #001f90; }
+@property --accent { syntax: '<color>'; inherits: true; initial-value: #001f90; }
+@property --accent-fixed { syntax: '<color>'; inherits: true; initial-value: #001f90; }
+@property --focus { syntax: '<color>'; inherits: true; initial-value: #cb2308; }
+html.tokens-live {
+  transition: --bg 600ms var(--expressive), --text 600ms var(--expressive), --text-secondary 600ms var(--expressive), --text-inverse 600ms var(--expressive), --shape-low 600ms var(--expressive), --shape-lowest 600ms var(--expressive), --shape-medium 600ms var(--expressive), --card 600ms var(--expressive), --el-wood 600ms var(--expressive), --el-fire 600ms var(--expressive), --el-earth 600ms var(--expressive), --el-metal 600ms var(--expressive), --el-water 600ms var(--expressive), --accent 600ms var(--expressive), --accent-fixed 600ms var(--expressive), --focus 600ms var(--expressive);
+}
+@media (prefers-reduced-motion: reduce) {
+  html.tokens-live { transition: none; }
+}
+
+/* Light and dark follow the visitor's system appearance; there is no toggle.
+   Every color on the page should come from here — a raw hex elsewhere stays
+   light in dark mode. */
 :root {
+  color-scheme: light dark;
   --bg: #fffcf9;
   --text: #120a01;
   --text-secondary: #6c655f;
@@ -7,8 +38,20 @@
   --shape-low: #e2d8cc;
   --shape-lowest: #f2ebdd;
   --shape-medium: #c3b4a3;
-  --accent: #001f90; /* set per current hour's element by JS */
-  --focus: #cb2308; /* Fire red: the CTAs' keyboard focus ring */
+  /* The Learn figures' card: a step between the page and shape-lowest. */
+  --card: #faf6ee;
+  /* The five elements (ELEMENTAL_HEX in the app). JS hands these out as
+     var(--el-*), so anything colored by element follows the mode. */
+  --el-wood: #23680c;
+  --el-fire: #cb2308;
+  --el-earth: #692d25;
+  --el-metal: #866132;
+  --el-water: #001f90;
+  --accent: var(--el-water); /* set per current hour's element by JS */
+  /* The same hour's LIGHT color in both modes (also set by JS), for the Get
+     app QR overlay, which keeps one look. */
+  --accent-fixed: #001f90;
+  --focus: var(--el-fire); /* the CTAs' keyboard focus ring */
 
   --expressive: cubic-bezier(0.4, 0, 0, 1);
   --travel: 400ms;
@@ -31,6 +74,31 @@
   --chrome-h: var(--subnav-bottom);
   --chrome-size: 48px;
   --chrome-top: 26px;
+}
+@media (prefers-color-scheme: light) {
+  .cut-dark { display: none !important; }
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #120a01;
+    --text: #fffcf9;
+    --text-secondary: #b8aea3;
+    --text-inverse: #120a01;
+    --shape-low: #342d24;
+    --shape-lowest: #231d15;
+    --shape-medium: #6b6660;
+    --card: #1b140c;
+    --el-wood: #89b668;
+    --el-fire: #dc2849;
+    --el-earth: #d3542c;
+    --el-metal: #c69b5f;
+    --el-water: #60b5bf;
+  }
+  /* Artwork with separate light and dark cuts (the app's pairs): show the
+     dark one. !important so the shown cut keeps its own display rule. */
+  .cut-light { display: none !important; }
+  /* The logo files are drawn in ink; in dark they print in paper. */
+  .logotype, .mark { filter: brightness(0) invert(1); }
 }
 
 @font-face {
@@ -129,20 +197,27 @@ body.pulling { overflow: hidden; }
 .logotype, .mark {
   transition: opacity calc(var(--fade) / 2) var(--expressive), scale calc(var(--fade) / 2) var(--expressive),
     filter var(--fade) var(--expressive), width var(--fade) var(--expressive),
-    height var(--fade) var(--expressive), top var(--fade) var(--expressive);
+    height var(--fade) var(--expressive), top var(--fade) var(--expressive),
+    translate calc(var(--fade) / 2) var(--expressive);
 }
 /* Over the Get app circle the logotype stays, in inverse. */
 body.qr-open .logotype { filter: brightness(0) invert(1); }
 .logotype { transition-delay: calc(var(--fade) / 2); } /* returning: in after mark leaves */
-.mark { opacity: 0; scale: 0.8; transition-delay: 0s; }
+/* The doc chrome (mark, 中, Get app) drops in from above as it fades in when
+   a page opens from home, and lifts away the same way on return: 12px on
+   phones, 20px from 768 up where the header has more room to read it. */
+:root { --chrome-drop: 12px; }
+@media (min-width: 768px) { :root { --chrome-drop: 20px; } }
+.mark { opacity: 0; scale: 0.8; translate: 0 calc(-1 * var(--chrome-drop)); transition-delay: 0s; }
 body.veiled .logotype { opacity: 0; scale: 0.8; transition-delay: 0s; }
 /* The half-beat belongs to the FADE alone (it waits for the logotype to
-   clear). Listed per property — opacity, scale, filter, width, height, top —
-   so the mark's box condenses on the same clock as the circles. */
+   clear). Listed per property — opacity, scale, filter, width, height, top,
+   translate — so the mark's box condenses on the same clock as the circles. */
 body.veiled .mark {
   opacity: 1;
   scale: 1;
-  transition-delay: calc(var(--fade) / 2), calc(var(--fade) / 2), 0s, 0s, 0s, 0s;
+  translate: none;
+  transition-delay: calc(var(--fade) / 2), calc(var(--fade) / 2), 0s, 0s, 0s, 0s, calc(var(--fade) / 2);
 }
 /* On doc pages the hidden logotype must not keep catching clicks — on desktop
    the subnav rides into the header band and "Learn" sits right under it.
@@ -181,12 +256,14 @@ body.at-home .brand { pointer-events: none; }
   letter-spacing: -0.2px;
   opacity: 0;
   scale: 0.9;
+  translate: 0 calc(-1 * var(--chrome-drop));
   visibility: hidden;
   transition: opacity var(--fade) var(--expressive), scale var(--fade) var(--expressive),
+    translate var(--fade) var(--expressive),
     visibility 0s var(--fade), transform 350ms cubic-bezier(0.34, 1.56, 0.64, 1),
     height var(--fade) var(--expressive), top var(--fade) var(--expressive);
 }
-body.veiled .pill { opacity: 1; scale: 1; visibility: visible; transition-delay: 0s; }
+body.veiled .pill { opacity: 1; scale: 1; translate: none; visibility: visible; transition-delay: 0s; }
 @media (hover: hover) { .pill:hover { transform: scale(1.1); } }
 .pill:active { transform: scale(0.92); transition-duration: 150ms; }
 
@@ -216,8 +293,10 @@ body.veiled .pill { opacity: 1; scale: 1; visibility: visible; transition-delay:
   cursor: pointer;
   opacity: 0;
   scale: 0.9;
+  translate: 0 calc(-1 * var(--chrome-drop));
   visibility: hidden;
   transition: opacity var(--fade) var(--expressive), scale var(--fade) var(--expressive),
+    translate var(--fade) var(--expressive),
     visibility 0s var(--fade), transform 350ms cubic-bezier(0.34, 1.56, 0.64, 1),
     width var(--fade) var(--expressive), height var(--fade) var(--expressive),
     top var(--fade) var(--expressive);
@@ -225,7 +304,7 @@ body.veiled .pill { opacity: 1; scale: 1; visibility: visible; transition-delay:
 .lang-toggle.en { letter-spacing: -0.2px; }
 /* While the Get app pill is hidden (app-soon) the toggle holds its corner. */
 body.app-soon .lang-toggle { right: var(--chrome-edge); }
-body.veiled .lang-toggle { opacity: 1; scale: 1; visibility: visible; transition-delay: 0s; }
+body.veiled .lang-toggle { opacity: 1; scale: 1; translate: none; visibility: visible; transition-delay: 0s; }
 @media (hover: hover) { .lang-toggle:hover { transform: scale(1.1); } }
 .lang-toggle:active { transform: scale(0.92); transition-duration: 150ms; }
 
@@ -328,18 +407,34 @@ body.qr-peeking .cta.preview {
   pointer-events: none;
 }
 
+/* Before the intro plays (see intro.ts): the stage waits, hidden. */
+html.intro .site-header .brand,
+html.intro .wheel,
+html.intro .cta,
+html.intro #links a { opacity: 0; }
+
 /* ─── Hour wheel ───────────────────────────────────────────────────────────── */
-/* 400–600px wide, but never taller than the window leaves room for
+/* 400–800px wide (40vw), but never taller than the window leaves room for
    (header 100 + links 96 + breathing) — a short window shrinks the wheel
-   rather than letting it ride under the chrome. */
+   rather than letting it ride under the chrome. Past 600 its type grows with
+   it (cqw, read off the 600 design size) so the clock never looks shrunk. */
+:root { --wheel-w: clamp(400px, 40vw, 800px); }
 .wheel {
   position: relative;
-  width: min(clamp(400px, 40vw, 600px), max(200px, calc(100svh - 296px)));
+  width: min(var(--wheel-w), max(200px, calc(100svh - 296px)));
   aspect-ratio: 1;
+  container-type: inline-size;
 }
 .wheel .ring { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* No transition of their own on the wheel's colors: the TOKENS fade (see the
+   @property block), and a second fade here would chase the first — a lit arc
+   would dip through the muted color before reaching the new hue. Class swaps
+   (which arc is lit, which hour is highlighted) are instant, all at once. */
 .wheel .arc { stroke: var(--shape-low); }
 .wheel .arc.lit { stroke: var(--accent); }
+/* The live fill rides the muted arc beneath it; butt caps keep its leading
+   edge square, and nothing is drawn at a dash of 0. */
+.wheel .arc.fill { stroke: var(--accent); stroke-dashoffset: 0; }
 
 .wheel .sign {
   position: absolute;
@@ -350,7 +445,11 @@ body.qr-peeking .cta.preview {
   color: var(--accent);
   pointer-events: none;
 }
-.wheel .sign svg { width: 100%; height: auto; }
+.wheel .sign { display: grid; }
+/* Each artwork in its own layer so an old and a new one can overlap during
+   the handoff (see showSign in wheel.ts). */
+.wheel .sign-art { grid-area: 1 / 1; }
+.wheel .sign svg { width: 100%; height: auto; display: block; }
 
 .hchar {
   position: absolute;
@@ -366,7 +465,36 @@ body.qr-peeking .cta.preview {
   line-height: 24px;
   color: var(--text-secondary);
 }
-.hchar.active { background: var(--accent); color: var(--text-inverse); }
+.wheel .hchar {
+  width: max(24px, 4cqw);
+  height: max(24px, 4cqw);
+  margin: min(-12px, -2cqw) 0 0 min(-12px, -2cqw);
+  border-radius: max(8px, 1.333cqw);
+  font-size: max(16px, 2.667cqw);
+  line-height: max(24px, 4cqw);
+}
+/* The highlight is a layer that fades by OPACITY, so the old hour dimming
+   and the new one lighting run as one crossfade, in step with the token
+   fade, and never chase the accent's own change. */
+.hchar { isolation: isolate; transition: color 600ms var(--expressive); }
+.hchar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity 600ms var(--expressive);
+}
+.hchar.active { color: var(--text-inverse); }
+.hchar.active::before { opacity: 1; }
+/* While the intro's sweep carries the highlight round (growRing in wheel.ts),
+   each handoff is quick, so the light keeps up with the ring's edge. */
+.wheel.sweeping .hchar, .wheel.sweeping .hchar::before { transition-duration: 150ms; }
+@media (prefers-reduced-motion: reduce) {
+  .hchar, .hchar::before { transition: none; }
+}
 
 .wheel .clock {
   position: absolute;
@@ -376,13 +504,30 @@ body.qr-peeking .cta.preview {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: max(8px, 1.333cqw);
   text-align: center;
   color: var(--text);
   white-space: nowrap;
 }
-.clock .time { font-weight: 600; font-size: 28px; line-height: 1.2; letter-spacing: -0.4px; }
-.clock .city { font-weight: 600; font-size: 16px; line-height: 16px; letter-spacing: -0.2px; }
+.clock .time { font-weight: 600; font-size: max(28px, 4.667cqw); line-height: 1.2; letter-spacing: -0.4px; font-variant-numeric: tabular-nums; }
+.clock .colon { margin-inline: 0.08em; }
+/* Odometer slots (see rollTo in wheel.ts). The crop is a MASK, not a clip:
+   each digit's box reaches 0.3em past the line above and below and 0.4em to
+   each side (cancelled by negative margins, so nothing moves), and fades to
+   nothing over the top and bottom 0.45em. A rolling digit dissolves into
+   that fade, and its blur halo has room sideways, so no edge ever shows.
+   A digit at rest sits wholly in the solid middle. The arriving face sits
+   over the leaving one until the roll ends. */
+.clock .digit, .clock .colon { display: inline-block; position: relative; vertical-align: top; }
+.clock .face { display: block; }
+.clock .digit {
+  padding: 0.3em 0.4em;
+  margin: -0.3em -0.4em;
+  -webkit-mask-image: linear-gradient(transparent, #000 0.45em, #000 calc(100% - 0.45em), transparent);
+  mask-image: linear-gradient(transparent, #000 0.45em, #000 calc(100% - 0.45em), transparent);
+}
+.clock .digit .face.next { position: absolute; inset: 0.3em 0.4em; }
+.clock .city { font-weight: 600; font-size: max(16px, 2.667cqw); line-height: 1; letter-spacing: -0.2px; }
 
 /* ─── CTAs ─────────────────────────────────────────────────────────────────── */
 .ctas { position: absolute; inset: 0; pointer-events: none; }
@@ -399,18 +544,19 @@ body.qr-peeking .cta.preview {
   justify-content: center;
   gap: 2px;
   text-align: center;
-  transition: transform 350ms cubic-bezier(0.34, 1.56, 0.64, 1), background var(--fade) var(--expressive),
-    opacity var(--fade) var(--expressive);
+  /* No background transition: the accent token fades by itself, and a second
+     fade on top would lag the circle behind the ring. */
+  transition: transform 350ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity var(--fade) var(--expressive);
 }
 /* Centred in the gap between the wheel's edge and the browser's. */
 .cta.preview {
-  left: calc((50vw - clamp(400px, 40vw, 600px) / 2) / 2);
+  left: calc((50vw - var(--wheel-w) / 2) / 2);
   transform: translate(-50%, -50%);
   background: var(--shape-lowest);
   color: var(--text);
 }
 .cta.getapp {
-  right: calc((50vw - clamp(400px, 40vw, 600px) / 2) / 2);
+  right: calc((50vw - var(--wheel-w) / 2) / 2);
   transform: translate(50%, -50%);
   background: var(--accent);
   color: var(--text-inverse);
@@ -688,7 +834,7 @@ body.app-soon .cta.getapp { background: var(--shape-lowest); color: var(--text);
   position: absolute;
   border-radius: 99999px;
   overflow: hidden;
-  background: var(--accent);
+  background: var(--accent-fixed);
   opacity: 0;
   scale: 0.97;
   transition:
@@ -780,7 +926,7 @@ body.app-soon .cta.getapp { background: var(--shape-lowest); color: var(--text);
   width: calc(50% - 2px);
   height: 44px;
   border-radius: 999px;
-  background: var(--accent);
+  background: var(--accent-fixed);
   transition: translate var(--travel) var(--expressive);
 }
 .qr-layer[data-target='testflight'] .qr-thumb { translate: 100% 0; }
@@ -848,9 +994,28 @@ body.app-soon .cta.getapp { background: var(--shape-lowest); color: var(--text);
   line-height: 16px;
   color: var(--text);
   /* Variable font: the weight itself animates — quieter than a scale. */
-  transition: font-weight 200ms var(--expressive);
+  transition: font-weight 200ms var(--expressive), translate 200ms var(--expressive);
+}
+/* A 44px touch target (at least 44 wide too), centred on the label: an
+   invisible layer, so the row's layout and the caret's measurements don't
+   move. */
+.links a { position: relative; }
+.links a::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 44px);
+  height: 44px;
+  translate: -50% -50%;
 }
 @media (hover: hover) { .links a:hover { font-weight: 500; } }
+/* On home, where the links are the footer, a hovered link also lifts a
+   touch (mouse and trackpad only; on doc pages the row is the subnav and
+   stays level). */
+@media (hover: hover) and (pointer: fine) {
+  body.at-home .links a:hover { translate: 0 -2px; }
+}
 .links a:active, .links a.active { font-weight: 500; }
 body.at-doc .links {
   bottom: auto;
@@ -1133,7 +1298,7 @@ body.at-doc .links {
   height: 540px;
   padding: 40px 24px 24px;
   border-radius: 48px;
-  background: #faf6ee;
+  background: var(--card);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1564,7 +1729,7 @@ body.at-doc .links {
   container-type: inline-size;
 }
 .cal-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.cal-ring { fill: none; stroke: var(--shape-medium); stroke-width: 1; }
+.cal-ring { fill: none; stroke: var(--shape-low); stroke-width: 1; }
 /* The tint is pure geometry: it does not fade in, it GROWS, because the two
    circles do not overlap at all until they have travelled — so the shade
    appears exactly as, and only as, the two come together. */
@@ -1890,14 +2055,40 @@ body.at-doc .links {
 .bc-wheel .bc-char:nth-child(11) { transform: translateX(calc((10 - var(--cur)) * var(--bc-pitch))); }
 .bc-wheel .bc-char:nth-child(12) { transform: translateX(calc((11 - var(--cur)) * var(--bc-pitch))); }
 /* The people: the current one in ink, the others outlined. */
-.bc-people { display: flex; gap: 8px; flex: 0 0 auto; }
+/* The people: a segmented control. The track wears the pillars' own fill;
+   an ink thumb slides under whichever person is chosen (--i, set by choose()
+   in pillars.ts). Segments share the width equally so the thumb's step is
+   exactly one segment. */
+.bc-people {
+  position: relative;
+  isolation: isolate;
+  flex: 0 0 auto;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding: 4px;
+  border-radius: 100px;
+  background: var(--shape-lowest);
+}
+.bc-people::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / 3);
+  border-radius: 100px;
+  background: var(--text);
+  transform: translateX(calc(var(--i, 0) * 100%));
+  transition: transform var(--travel) var(--expressive);
+}
 .bc-person {
   all: unset;
-  height: 40px;
+  height: 36px;
   padding: 0 20px;
   box-sizing: border-box;
   border-radius: 100px;
-  border: 1px solid var(--shape-medium);
   color: var(--text);
   font-size: 16px;
   line-height: 16px;
@@ -1907,13 +2098,13 @@ body.at-doc .links {
   cursor: pointer;
   display: flex;
   align-items: center;
+  justify-content: center;
   white-space: nowrap;
-  transition: transform 350ms cubic-bezier(0.34, 1.56, 0.64, 1), background 240ms var(--expressive),
-    color 240ms var(--expressive), border-color 240ms var(--expressive);
+  transition: color 240ms var(--expressive), opacity 240ms var(--expressive);
 }
-.bc-person.on { background: var(--text); border-color: var(--text); color: var(--text-inverse); }
-@media (hover: hover) { .bc-person:hover { transform: scale(1.05); } }
-.bc-person:active { transform: scale(0.9); transition-duration: 150ms; transition-timing-function: ease-out; }
+.bc-person.on { color: var(--text-inverse); cursor: default; }
+@media (hover: hover) { .bc-person:not(.on):hover { opacity: 0.6; } }
+.bc-person:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 /* ── Day master: stacked layers, crossfaded; each sign with its mark ── */
 .bc-master-fig { padding-top: 24px; }
 .bc-master-fig .bc-stage { position: relative; }
@@ -1982,7 +2173,7 @@ body.at-doc .links {
   .bc-when { font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bc-char, .bc-val, .bc-layer { transition: none; }
+  .bc-char, .bc-val, .bc-layer, .bc-people::before { transition: none; }
 }
 
 /* ─── The twenty-four solar terms (see terms.ts) ──────────────────────────── */
@@ -2077,8 +2268,8 @@ body.at-doc .links {
     to bottom,
     var(--bg) 0%,
     var(--bg) 46%,
-    rgb(255 252 249 / 0.72) 66%,
-    rgb(255 252 249 / 0.28) 85%,
+    color-mix(in srgb, var(--bg) 72%, transparent) 66%,
+    color-mix(in srgb, var(--bg) 28%, transparent) 85%,
     transparent 100%
   );
 }
@@ -2280,6 +2471,9 @@ body.at-home .links.traveling,
 .subnav-rule.traveling,
 .caret.traveling,
 .doc.traveling { transition: transform var(--travel) var(--expressive); }
+/* Each link's sideways FLIP (phones: grouped on home, spread on doc pages)
+   rides the row's own travel. */
+.links.traveling a { transition: transform var(--travel) var(--expressive), font-weight 200ms var(--expressive); }
 
 /* ─── LEARN hops on home ──────────────────────────────────────────────────── */
 /* An invitation: on home, English only, each letter of LEARN hops 10 up and
@@ -2366,16 +2560,16 @@ body.no-anim *, body.no-anim { transition: none !important; }
 
 /* ─── Reading condenses the row ───────────────────────────────────────────
    Scrolling INTO a page pulls the band from 99 to 60 and the corners from 48
-   to 40; scrolling back up restores them. In the short band the links centre
+   to 36; scrolling back up restores them. In the short band the links centre
    on it rather than bottoming out with the circles: 22 + 16 + 22 = 60, so the
-   text sits at 22–38 around the band's middle, and the circles at 10–50 are
+   text sits at 22–38 around the band's middle, and the circles at 12–48 are
    centred on the same line. Phones aren't included — they send the whole
    chrome away instead. */
 @media (min-width: 768px) {
   body.chrome-compact {
     --chrome-h: 60px;
-    --chrome-size: 40px;
-    --chrome-top: 10px;
+    --chrome-size: 36px;
+    --chrome-top: 12px;
     --subnav-top: 0px;
   }
   body.chrome-compact.at-doc .links { padding-top: 22px; padding-bottom: 22px; }
@@ -2418,13 +2612,21 @@ body.no-anim *, body.no-anim { transition: none !important; }
     justify-content: space-between;
   }
   .links a { flex: none; }
+  /* On home the four sit together, centred, as a footer; they spread to the
+     full measure only as the row rides up to become the doc header (each
+     link FLIPs sideways on the row's clock — see flipLinks in main.ts). */
+  body.at-home .links { justify-content: center; gap: 24px; }
+  /* The footer sits 12px off the screen's bottom edge (the padding above),
+     so a centred 44px target would run off-screen: anchor it to the edge
+     instead and let it reach up. */
+  body.at-home .links a::after { top: auto; bottom: -12px; translate: -50% 0; }
   .ctas { margin-top: 40px; }
   .logotype { width: 152px; height: 32px; }
   .wheel .sign { width: 64%; top: 41.7%; }
-  .hchar { font-size: 12px; }
+  .hchar, .wheel .hchar { font-size: 12px; }
   /* Tighter clock lock-up, sitting higher — the desktop proportions read
      roomy; at phone size the same percentages crowd the lower characters. */
-  .wheel .clock { top: 68%; gap: 2px; }
+  .wheel .clock { top: 68%; gap: 6px; }
   .clock .time { font-size: 22px; }
 }
 

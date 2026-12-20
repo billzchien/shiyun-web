@@ -9,6 +9,7 @@
  */
 import './style.css';
 import { HourWheel } from './wheel';
+import { playIntro } from './intro';
 import { initPreview } from './preview';
 import { initGetApp } from './getapp';
 import { initCylinder } from './cylinder';
@@ -44,8 +45,23 @@ const subnavRule = document.getElementById('subnavRule')!;
 const APP_LIVE = true;
 
 const wheelEl = document.getElementById('wheel')!;
-const wheel = new HourWheel(wheelEl);
-setInterval(() => wheel.update(new Date()), 1000);
+// Dev only: /?at=22:59:50 starts the home clock at that time (today) and
+// lets it run on from there — for watching an hour turn over, its color fade
+// and animal handoff, without waiting for it.
+const clockOffset = (() => {
+  const at = import.meta.env.DEV && new URLSearchParams(location.search).get('at');
+  const m = at && /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(at);
+  if (!m) return 0;
+  const t = new Date();
+  t.setHours(Number(m[1]), Number(m[2]), Number(m[3] ?? 0), 0);
+  return t.getTime() - Date.now();
+})();
+const clock = () => new Date(Date.now() + clockOffset);
+const wheel = new HourWheel(wheelEl, clock);
+setInterval(() => wheel.update(clock()), 1000);
+// Color tokens fade on change (style.css) — but only once the first frame is
+// up, so the page doesn't fade in from the default palette.
+requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('tokens-live')));
 
 const getAppCta = document.querySelector<HTMLElement>('.cta.getapp')!;
 let openGetApp = () => {};
@@ -376,8 +392,10 @@ function placeCaret(route: Route) {
   if (route === 'home') return;
   const link = links.querySelector<HTMLElement>(`[data-route="${route}"]`);
   if (!link) return;
-  const rect = link.getBoundingClientRect();
-  caret.style.left = `${rect.left + rect.width / 2 - 4}px`;
+  // From layout, not the link's on-screen box: on phones the links are mid-
+  // slide (spreading out) when this runs, and the caret belongs at the end.
+  const row = links.getBoundingClientRect();
+  caret.style.left = `${row.left + link.offsetLeft + link.offsetWidth / 2 - 4}px`;
 }
 
 /** FLIP the links row between its two slots, measured off the first link. */
@@ -386,11 +404,19 @@ const riders = [subnavRule, caret];
 
 function flipLinks() {
   const before = links.firstElementChild!.getBoundingClientRect().top;
+  // Each link's own x too: on phones the four sit grouped on home and spread
+  // across the doc header, so they slide apart (or together) as the row rides.
+  const items = [...links.querySelectorAll<HTMLElement>('a')];
+  const xs = items.map((a) => a.getBoundingClientRect().left);
   const entering = body.classList.contains('at-home');
   body.classList.toggle('at-doc');
   body.classList.toggle('at-home');
   const after = links.firstElementChild!.getBoundingClientRect().top;
   const shift = before - after;
+  items.forEach((a, i) => {
+    const dx = xs[i] - a.getBoundingClientRect().left;
+    a.style.transform = dx ? `translateX(${dx}px)` : '';
+  });
 
   links.style.transform = `translateY(${shift}px)`;
   /**
@@ -405,6 +431,7 @@ function flipLinks() {
   for (const el of [links, ...riders]) el.classList.add('traveling');
   if (!entering) for (const el of riders) el.classList.add('leaving');
   links.style.transform = '';
+  for (const a of items) a.style.transform = '';
   for (const el of riders) {
     if (entering) {
       el.style.transform = '';
@@ -667,7 +694,7 @@ function chromeOnScroll() {
     else if (delta > 4 && y > 160) body.classList.add('chrome-away');
     return;
   }
-  // Desktop and tablet keep the row, condensed: 99 → 60, circles 48 → 40.
+  // Desktop and tablet keep the row, condensed: 99 → 60, circles 48 → 36.
   body.classList.remove('chrome-away');
   if (y < 60 || delta < -4) body.classList.remove('chrome-compact');
   else if (delta > 4 && y > 160) body.classList.add('chrome-compact');
@@ -898,4 +925,5 @@ wideGraph.addEventListener('change', () => {
 
 applyLang();
 applyInstant(routeFromLocation());
+playIntro(wheel); // home's arrival sequence, when the visit lands on home
 if (routeFromLocation() === 'learn') markLearned(); // arriving straight on Learn counts too

@@ -86,7 +86,7 @@ const KEYS = ['year', 'month', 'day', 'hour'] as const;
 
 const buttons = (lang: 'en' | 'cn') =>
   `<div class="bc-people">${TEXT[lang].person
-    .map((n, i) => `<button type="button" class="bc-person${i === 0 ? ' on' : ''}" data-act="person" data-i="${i}">${n}</button>`)
+    .map((n, i) => `<button type="button" class="bc-person${i === 0 ? ' on' : ''}" aria-pressed="${i === 0}" data-act="person" data-i="${i}">${n}</button>`)
     .join('')}</div>`;
 
 /** Every person's values written in, per column, so a switch only swaps
@@ -155,7 +155,12 @@ export function dayMasterFigure(lang: 'en' | 'cn'): string {
 
 function choose(fig: HTMLElement, i: number) {
   fig.dataset.person = String(i);
-  for (const b of fig.querySelectorAll<HTMLElement>('.bc-person')) b.classList.toggle('on', Number(b.dataset.i) === i);
+  fig.querySelector<HTMLElement>('.bc-people')?.style.setProperty('--i', String(i));
+  for (const b of fig.querySelectorAll<HTMLElement>('.bc-person')) {
+    const on = Number(b.dataset.i) === i;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', String(on));
+  }
   for (const v of fig.querySelectorAll<HTMLElement>('.bc-val, .bc-layer')) v.classList.toggle('on', Number(v.dataset.i) === i);
   const p = PEOPLE[i].chart;
   fig.querySelectorAll<HTMLElement>('.bc-col').forEach((col, c) => {

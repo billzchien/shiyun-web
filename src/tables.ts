@@ -41,7 +41,20 @@ export const BRANCH_ANIMAL = [
   'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig',
 ] as const;
 
+/** CSS references, not hex: the values live in style.css's tokens, light and
+ *  dark, so everything colored by element follows the system appearance. */
 export const ELEMENT_COLOR: Record<Element, string> = {
+  Wood: 'var(--el-wood)',
+  Fire: 'var(--el-fire)',
+  Earth: 'var(--el-earth)',
+  Metal: 'var(--el-metal)',
+  Water: 'var(--el-water)',
+};
+
+/** The light-mode elemental hexes, for the one surface that keeps a single
+ *  look in both modes: the Get app QR overlay, whose cream type and white
+ *  logo need the deep colors (the app pins its find-day flow the same way). */
+export const ELEMENT_HEX_LIGHT: Record<Element, string> = {
   Wood: '#23680c',
   Fire: '#cb2308',
   Earth: '#692d25',

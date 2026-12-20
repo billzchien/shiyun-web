@@ -39,8 +39,11 @@ type State = 'idle' | 'peek' | 'expanded';
  * One of the three signals Safari needs IN THE SAME GESTURE (with the
  * `video-open` background flip beside it) — see the recipe note in style.css.
  */
-function setThemeColor(color: string) {
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
+function setThemeColor(color: string | null) {
+  // One meta per appearance (index.html); null puts each back to its own page
+  // color, so the bars return to cream in light mode and near-black in dark.
+  for (const m of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]'))
+    m.setAttribute('content', color ?? m.dataset.base ?? '');
 }
 
 export function initPreview(button: HTMLElement, wheel: HTMLElement, onGetApp: () => void) {
@@ -269,7 +272,7 @@ export function initPreview(button: HTMLElement, wheel: HTMLElement, onGetApp: (
     layer.classList.add('closing'); // the video dissolves as the circle shrinks
     layer.classList.remove('controls-idle', 'rotated', 'rotating', 'expanded');
     document.documentElement.classList.remove('video-open');
-    setThemeColor('#fffcf9');
+    setThemeColor(null);
     // Instant mode leaves the way it came: a fade in place, no shrink ride.
     if (layer.classList.contains('instant')) {
       unpeek();

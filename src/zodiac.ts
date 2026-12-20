@@ -24,10 +24,41 @@ import monkey from '../assets/learn/sign/monkey.svg?raw';
 import rooster from '../assets/learn/sign/rooster.svg?raw';
 import dog from '../assets/learn/sign/dog.svg?raw';
 import pig from '../assets/learn/sign/pig.svg?raw';
+import ratDark from '../assets/learn/sign/rat-dark.svg?raw';
+import oxDark from '../assets/learn/sign/ox-dark.svg?raw';
+import tigerDark from '../assets/learn/sign/tiger-dark.svg?raw';
+import rabbitDark from '../assets/learn/sign/rabbit-dark.svg?raw';
+import dragonDark from '../assets/learn/sign/dragon-dark.svg?raw';
+import snakeDark from '../assets/learn/sign/snake-dark.svg?raw';
+import horseDark from '../assets/learn/sign/horse-dark.svg?raw';
+import goatDark from '../assets/learn/sign/goat-dark.svg?raw';
+import monkeyDark from '../assets/learn/sign/monkey-dark.svg?raw';
+import roosterDark from '../assets/learn/sign/rooster-dark.svg?raw';
+import dogDark from '../assets/learn/sign/dog-dark.svg?raw';
+import pigDark from '../assets/learn/sign/pig-dark.svg?raw';
+
+/**
+ * Light and dark cuts of each sign, as the app ships them (its dayAssets'
+ * light/dark pairs): both are inlined, and style.css shows the one that
+ * matches the system appearance. Ink is currentColor in both.
+ */
+const cuts = (light: string, dark: string) =>
+  light.replace('<svg ', '<svg class="cut-light" ') + dark.replace('<svg ', '<svg class="cut-dark" ');
 
 /** The twelve sign icons by animal key, shared with the hour wheel. */
 export const SIGN_SVG: Record<string, string> = {
-  rat, ox, tiger, rabbit, dragon, snake, horse, goat, monkey, rooster, dog, pig,
+  rat: cuts(rat, ratDark),
+  ox: cuts(ox, oxDark),
+  tiger: cuts(tiger, tigerDark),
+  rabbit: cuts(rabbit, rabbitDark),
+  dragon: cuts(dragon, dragonDark),
+  snake: cuts(snake, snakeDark),
+  horse: cuts(horse, horseDark),
+  goat: cuts(goat, goatDark),
+  monkey: cuts(monkey, monkeyDark),
+  rooster: cuts(rooster, roosterDark),
+  dog: cuts(dog, dogDark),
+  pig: cuts(pig, pigDark),
 };
 
 export const ANIMAL_CN = ['鼠', '牛', '虎', '兔', '龙', '蛇', '马', '羊', '猴', '鸡', '狗', '猪'];

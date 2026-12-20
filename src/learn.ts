@@ -17,11 +17,11 @@ type El = { key: string; color: string; en: string; cn: string; raw: string };
 
 /** Ring order = the generating cycle; overcoming skips one ahead. */
 const ELEMENTS: El[] = [
-  { key: 'wood', color: '#23680C', en: 'Wood', cn: '木', raw: woodSvg },
-  { key: 'fire', color: '#CB2308', en: 'Fire', cn: '火', raw: fireSvg },
-  { key: 'earth', color: '#692D25', en: 'Earth', cn: '土', raw: earthSvg },
-  { key: 'metal', color: '#866132', en: 'Metal', cn: '金', raw: metalSvg },
-  { key: 'water', color: '#001F90', en: 'Water', cn: '水', raw: waterSvg },
+  { key: 'wood', color: 'var(--el-wood)', en: 'Wood', cn: '木', raw: woodSvg },
+  { key: 'fire', color: 'var(--el-fire)', en: 'Fire', cn: '火', raw: fireSvg },
+  { key: 'earth', color: 'var(--el-earth)', en: 'Earth', cn: '土', raw: earthSvg },
+  { key: 'metal', color: 'var(--el-metal)', en: 'Metal', cn: '金', raw: metalSvg },
+  { key: 'water', color: 'var(--el-water)', en: 'Water', cn: '水', raw: waterSvg },
 ];
 
 /**
