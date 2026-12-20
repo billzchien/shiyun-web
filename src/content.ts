@@ -203,6 +203,10 @@ export const supportFaq: { en: AboutBlock[]; cn: AboutBlock[] } = {
       head: 'How do I change my birth information?',
       text: 'Open your profile page and tap Birthday in the menu.',
     },
+    {
+      head: 'How do I share feedback?',
+      text: 'We’d love to hear from you! Email us at hello@myshiyun.com with what you enjoy, what’s unclear, or what you’d like to see next.',
+    },
   ],
   cn: [
     { text: '这里是大家最常问的问题。如果没有你想问的，欢迎发邮件至 hello@myshiyun.com，我们会尽快回复。' },
@@ -229,6 +233,10 @@ export const supportFaq: { en: AboutBlock[]; cn: AboutBlock[] } = {
     {
       head: '如何修改出生信息？',
       text: '进入个人页，在菜单中点击「生日」即可重新填写。',
+    },
+    {
+      head: '如何反馈意见？',
+      text: '我们很期待收到您的来信！发邮件到 hello@myshiyun.com，无论是使用感受、没看明白的地方，还是想让时运新增的功能，都可以告诉我们。',
     },
   ],
 };
