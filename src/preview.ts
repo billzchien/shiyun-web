@@ -26,6 +26,14 @@ const VIDEO_ID = 1217504030;
  * toggle, one play/pause button, both idle-fading while playing.
  */
 const PLAYER_URL = `https://player.vimeo.com/video/${VIDEO_ID}?background=1&autopause=0&player_id=0&app_id=58479`;
+/**
+ * The video and its controls stay hidden until frames are actually moving
+ * (the first timeupdate past 0s): 'loaded' arrives ~2s before playback, and
+ * revealing there showed a still frame and a ▶ that then flipped to ⏸. If
+ * playback never starts by itself (iOS can refuse unmuted autoplay), reveal
+ * this long after load anyway, paused, so the play button can take over.
+ */
+const REVEAL_FALLBACK_MS = 4000;
 /** While playing, the overlay controls clear after this much pointer quiet. */
 const IDLE_MS = 2000;
 /** The peek circle wears the wheel's exact box (user call, over the Figma 624). */
@@ -55,6 +63,7 @@ export function initPreview(button: HTMLElement, wheel: HTMLElement, onGetApp: (
       <img class="preview-thumb" alt="" draggable="false" />
       <div class="preview-video"></div>
     </div>
+    <div class="preview-loading" aria-hidden="true"></div>
     <div class="preview-stage">
     <div class="preview-tap"></div>
     <div class="preview-controls">
@@ -108,6 +117,15 @@ export function initPreview(button: HTMLElement, wheel: HTMLElement, onGetApp: (
   let state: State = 'idle';
   let player: Player | null = null;
   let idleTimer = 0;
+  let revealTimer = 0;
+
+  /** Video and controls in, together, once — see REVEAL_FALLBACK_MS. */
+  function reveal() {
+    window.clearTimeout(revealTimer);
+    if (state !== 'expanded' || layer.classList.contains('playing')) return;
+    layer.classList.add('playing', 'revealing');
+    window.setTimeout(() => layer.classList.remove('revealing'), FADE + 100);
+  }
 
   /** Playing: the controls step back after a quiet spell; any pointer wakes them. */
   function poke() {
@@ -245,7 +263,11 @@ export function initPreview(button: HTMLElement, wheel: HTMLElement, onGetApp: (
         player?.setLoop(false);
         player?.setMuted(false);
         player?.setVolume(1);
-        layer.classList.add('playing');
+        window.clearTimeout(revealTimer);
+        revealTimer = window.setTimeout(reveal, REVEAL_FALLBACK_MS);
+      });
+      player.on('timeupdate', (d: { seconds: number }) => {
+        if (d.seconds > 0) reveal();
       });
       player.on('play', () => {
         layer.classList.add('is-playing');
@@ -269,6 +291,7 @@ export function initPreview(button: HTMLElement, wheel: HTMLElement, onGetApp: (
     if (state !== 'expanded') return;
     state = 'peek';
     window.clearTimeout(idleTimer);
+    window.clearTimeout(revealTimer);
     layer.classList.add('closing'); // the video dissolves as the circle shrinks
     layer.classList.remove('controls-idle', 'rotated', 'rotating', 'expanded');
     document.documentElement.classList.remove('video-open');

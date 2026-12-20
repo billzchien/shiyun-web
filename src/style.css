@@ -655,12 +655,14 @@ body.app-soon .cta.getapp { background: var(--shape-lowest); color: var(--text);
   /* Arrive only after the wheel's half of the window (opacity, scale). */
   transition-delay: calc(var(--fade) / 2), calc(var(--fade) / 2), 0s, 0s, 0s, 0s, 0s;
 }
-/* Touch's instant open: no box ride — the circle appears at fullscreen and
-   only fades; the page is already dark, so there is nothing to ride across. */
-.preview-layer.instant .preview-circle {
-  transition: opacity calc(var(--fade) / 2) var(--expressive), scale calc(var(--fade) / 2) var(--expressive);
-  transition-delay: 0s;
-}
+/* Touch's instant open: no box ride, and no fade either — the page and
+   Safari's bars turn dark IN the press (the recipe), so the circle must
+   cover the screen in that same frame: fading it in showed the cream wheel
+   and circles on a dark page, then a giant crop of the poster. One cut to
+   dark; the video arrives when it is really playing. Leaving, it fades. */
+.preview-layer.instant .preview-circle { transition: none; }
+.preview-layer.instant.closing .preview-circle { transition: opacity var(--fade) var(--expressive); }
+.preview-layer.instant .preview-thumb { visibility: hidden; }
 .preview-layer.expanded .preview-circle { background: rgb(18 9 0); }
 /* The poster is square on the circle's own ground, so no image edge ever
    shows. In the peek it renders at 140% — the mockup reads larger inside the
@@ -729,9 +731,41 @@ body.app-soon .cta.getapp { background: var(--shape-lowest); color: var(--text);
   transform: rotate(90deg);
 }
 .preview-layer.playing .preview-video { opacity: 1; }
+/* The reveal itself (preview.ts sets .revealing for its span) runs 100ms
+   late: the loading ring clears first (its 100ms leave), so it never sits on
+   the first frames. Only this entrance waits — idle fades and the rotate
+   keep their own timing. Width/transform never wait. */
+.preview-layer.revealing .preview-video { transition-delay: 100ms, 0s, 0s; }
+.preview-layer.revealing .preview-chrome { transition-delay: 100ms; }
+.preview-layer.revealing .preview-controls { transition-delay: 100ms, 0s; }
 /* Closing: the video dissolves while the circle shrinks around it. */
 .preview-layer.closing .preview-video { opacity: 0; transition-duration: var(--travel); }
 .preview-video iframe { width: 100%; height: 100%; border: 0; display: block; }
+/* Waiting for playback: a quiet ring, only if the wait outlasts 600ms (a
+   quick load never shows it), gone as the video fades in. */
+.preview-loading {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border-radius: 50%;
+  border: 2px solid rgb(255 252 249 / 0.2);
+  border-top-color: rgb(255 252 249 / 0.8);
+  opacity: 0;
+  pointer-events: none;
+  animation: preview-spin 900ms linear infinite;
+  /* Leaving is quick (100ms, eased in) so it is gone before the first frames
+     reach any strength — at the video's 300ms it sat over the picture. */
+  transition: opacity 100ms cubic-bezier(0.4, 0, 1, 1);
+}
+.preview-layer.expanded:not(.playing):not(.closing) .preview-loading {
+  opacity: 1;
+  transition: opacity var(--fade) var(--expressive) 600ms;
+}
+@keyframes preview-spin { to { rotate: 1turn; } }
+@media (prefers-reduced-motion: reduce) { .preview-loading { animation: none; } }
 /* Overlay chrome — one bottom rank: Get app + close hold the right corner,
    the playback pair (below) holds the left. */
 .preview-chrome {
@@ -789,11 +823,14 @@ body.app-soon .cta.getapp { background: var(--shape-lowest); color: var(--text);
   position: absolute;
   left: 40px;
   bottom: 40px;
-  display: none;
+  /* Laid out all along (display:none snapped them in unfaded, out of step
+     with the pill and close); hidden from taps and focus until revealed. */
+  display: flex;
+  visibility: hidden;
   align-items: center;
   gap: 12px;
   opacity: 0;
-  transition: opacity var(--fade) var(--expressive);
+  transition: opacity var(--fade) var(--expressive), visibility 0s var(--fade);
 }
 @media (max-width: 767px) {
   .preview-controls { left: 20px; bottom: 20px; }
@@ -823,7 +860,7 @@ body.app-soon .cta.getapp { background: var(--shape-lowest); color: var(--text);
 .preview-layer.rotated .preview-fs .ic-fs-open { display: none; }
 .preview-layer.rotated .preview-fs .ic-fs-close { display: block; }
 .preview-layer.playing .preview-tap { display: block; }
-.preview-layer.playing .preview-controls { display: flex; opacity: 1; }
+.preview-layer.playing .preview-controls { visibility: visible; opacity: 1; }
 .preview-play .ic-pause { display: none; }
 .preview-layer.is-playing .preview-play .ic-play { display: none; }
 .preview-layer.is-playing .preview-play .ic-pause { display: block; }
