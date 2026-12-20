@@ -30,6 +30,8 @@ type Route = 'home' | 'about' | 'learn' | 'support' | 'privacy';
 
 const TRAVEL = 400;
 const FADE = 300;
+/** The page's ride up from home (--arrive in style.css). */
+const ARRIVE = 650;
 
 const body = document.body;
 const links = document.getElementById('links')!;
@@ -400,7 +402,7 @@ function placeCaret(route: Route) {
 
 /** FLIP the links row between its two slots, measured off the first link. */
 /** The subnav chrome that rides with the links row but has no second slot. */
-const riders = [subnavRule, caret];
+const riders = [subnavRule]; // the caret is the rule's child and rides along
 
 function flipLinks() {
   const before = links.firstElementChild!.getBoundingClientRect().top;
@@ -470,10 +472,16 @@ function enterDoc(route: Exclude<Route, 'home'>) {
   const g = ++gen;
   writeDoc(route);
   docBody.style.opacity = '1';
-  // One gesture: the row starts riding the moment the wheel starts clearing —
-  // the fade is quick (half window + parallax drift), so the outgoing page is
-  // gone while the incoming one is still early in its travel.
+  // A relay with no gap: the wheel and circles rise and clear while the row
+  // and page start up slowly beneath them (--arrive-ease), so the incoming
+  // page never crosses the outgoing clock.
   body.classList.add('veiled');
+  // The hairline and caret belong TO the row: they resolve on its clock, not
+  // after it — held back they read as a second, late arrival. Set BEFORE the
+  // flip: chrome-in carries the arrival curve, and the first layout read
+  // below (placeCaret) starts the transitions with whatever is set by then.
+  body.classList.remove('chrome-exit');
+  body.classList.add('chrome-in');
   window.scrollTo(0, 0);
   doc.hidden = false;
   flipLinks();
@@ -482,14 +490,10 @@ function enterDoc(route: Exclude<Route, 'home'>) {
   doc.classList.add('traveling');
   doc.style.transform = '';
   placeCaret(route);
-  // The hairline and caret belong TO the row: they resolve on its clock, not
-  // after it — held back they read as a second, late arrival.
-  body.classList.remove('chrome-exit');
-  body.classList.add('chrome-in');
   window.setTimeout(() => {
     if (g !== gen) return;
     doc.classList.remove('traveling');
-  }, TRAVEL);
+  }, ARRIVE);
 }
 
 function exitDoc() {

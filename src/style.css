@@ -56,6 +56,14 @@ html.tokens-live {
   --expressive: cubic-bezier(0.4, 0, 0, 1);
   --travel: 400ms;
   --fade: 300ms;
+  /* Leaving home for a page: how long the clock and circles take to rise and
+     clear. The header (band, mark, buttons) waits this long to arrive. */
+  --handoff: calc(var(--fade) * 0.75);
+  /* Meanwhile the page and link row ride up on one unbroken curve: moving from
+     the first frame but slow to start, so they are still low while the clock
+     clears, then gathering pace — no wait, no jolt. ARRIVE in main.ts. */
+  --arrive: 650ms;
+  --arrive-ease: cubic-bezier(0.6, 0, 0.3, 1);
 
   --header-h: 100px;
   /* The page's side inset: the mark, the header's right-hand circles and the
@@ -211,13 +219,13 @@ body.qr-open .logotype { filter: brightness(0) invert(1); }
 .mark { opacity: 0; scale: 0.8; translate: 0 calc(-1 * var(--chrome-drop)); transition-delay: 0s; }
 body.veiled .logotype { opacity: 0; scale: 0.8; transition-delay: 0s; }
 /* The half-beat belongs to the FADE alone (it waits for the logotype to
-   clear). Listed per property — opacity, scale, filter, width, height, top,
+   clear, and the clock and circles with it — --handoff). Listed per property — opacity, scale, filter, width, height, top,
    translate — so the mark's box condenses on the same clock as the circles. */
 body.veiled .mark {
   opacity: 1;
   scale: 1;
   translate: none;
-  transition-delay: calc(var(--fade) / 2), calc(var(--fade) / 2), 0s, 0s, 0s, 0s, calc(var(--fade) / 2);
+  transition-delay: var(--handoff), var(--handoff), 0s, 0s, 0s, 0s, var(--handoff);
 }
 /* On doc pages the hidden logotype must not keep catching clicks — on desktop
    the subnav rides into the header band and "Learn" sits right under it.
@@ -263,7 +271,13 @@ body.at-home .brand { pointer-events: none; }
     visibility 0s var(--fade), transform 350ms cubic-bezier(0.34, 1.56, 0.64, 1),
     height var(--fade) var(--expressive), top var(--fade) var(--expressive);
 }
-body.veiled .pill { opacity: 1; scale: 1; translate: none; visibility: visible; transition-delay: 0s; }
+/* Arriving after the home stage has cleared (--handoff); hover, press and
+   the condense keep no delay (opacity, scale, translate, visibility,
+   transform, height, top). */
+body.veiled .pill {
+  opacity: 1; scale: 1; translate: none; visibility: visible;
+  transition-delay: var(--handoff), var(--handoff), var(--handoff), 0s, 0s, 0s, 0s;
+}
 @media (hover: hover) { .pill:hover { transform: scale(1.1); } }
 .pill:active { transform: scale(0.92); transition-duration: 150ms; }
 
@@ -304,7 +318,10 @@ body.veiled .pill { opacity: 1; scale: 1; translate: none; visibility: visible; 
 .lang-toggle.en { letter-spacing: -0.2px; }
 /* While the Get app pill is hidden (app-soon) the toggle holds its corner. */
 body.app-soon .lang-toggle { right: var(--chrome-edge); }
-body.veiled .lang-toggle { opacity: 1; scale: 1; translate: none; visibility: visible; transition-delay: 0s; }
+body.veiled .lang-toggle {
+  opacity: 1; scale: 1; translate: none; visibility: visible;
+  transition-delay: var(--handoff), var(--handoff), var(--handoff), 0s, 0s, 0s, 0s, 0s;
+}
 @media (hover: hover) { .lang-toggle:hover { transform: scale(1.1); } }
 .lang-toggle:active { transform: scale(0.92); transition-duration: 150ms; }
 
@@ -339,23 +356,28 @@ body.lang-cn .doc-updated.en { display: none; }
   opacity: 0;
   transition: top var(--fade) var(--expressive);
 }
+/* A child of the rule: it sits on the hairline (4 tall, above the 1px
+   border) and takes every vertical move and fade from it, so the two can
+   never drift apart. Its own motion is the sideways slide between pages;
+   `left` is viewport x, which the full-width rule shares. */
 .caret {
-  position: fixed;
-  top: calc(var(--chrome-h) - 4px);
-  z-index: 26;
+  position: absolute;
+  top: -5px;
   color: var(--text);
-  opacity: 0;
-  transition: left var(--fade) var(--expressive), top var(--fade) var(--expressive);
+  transition: left var(--fade) var(--expressive);
 }
+/* Riding with the row, it is placed at its new link without sliding there. */
+.subnav-rule.traveling .caret { transition: none; }
 /* The BAND is opaque page colour: it must clear the moment you leave, or it
    masks the top of the home stage for the whole ride and the wheel arrives
    with its crown cut off. The hairline and caret keep theirs through the
    travel instead — they are riding down the page and need to be seen. */
 body.chrome-in .chrome-bg { opacity: 1; }
+/* Arriving, the band waits for the home stage to clear (it would mask the
+   rising clock); its height still condenses at once. */
+body.chrome-in .chrome-bg { transition-delay: var(--handoff), 0s; }
 body.chrome-in .subnav-rule,
-body.chrome-in .caret,
-body.chrome-exit .subnav-rule,
-body.chrome-exit .caret { opacity: 1; }
+body.chrome-exit .subnav-rule { opacity: 1; }
 
 /* ─── Home ─────────────────────────────────────────────────────────────────── */
 .home {
@@ -374,13 +396,19 @@ body.chrome-exit .caret { opacity: 1; }
     translate var(--fade) var(--expressive);
 }
 body.veiled .home { pointer-events: none; }
-/* Veiling for a doc page: an 80px drift upward rides the fade, a quiet
-   parallax under the links' full travel. Half the fade window, so the stage
-   is CLEAR before anything arrives — handoff, not crossfade. */
+/* Veiling for a doc page: the clock and circles lift away 160px and clear,
+   in the first three quarters of the fade window (--handoff). The lift
+   ACCELERATES to the end — eased out, it hung near the top while still
+   visible and read as a pause before the page came up — and the fade eases
+   in, so they hold while they rise and are still moving as they vanish
+   (opacity, scale, translate). The incoming page starts slow beneath them
+   (--arrive-ease) and gathers pace as they go: one upward flow, and nothing
+   crosses the clock until it is gone. */
 body.veiled .home .wheel, body.veiled .home .ctas {
   opacity: 0;
-  translate: 0 -80px;
-  transition-duration: calc(var(--fade) / 2);
+  translate: 0 -160px;
+  transition-duration: var(--handoff);
+  transition-timing-function: cubic-bezier(0.5, 0, 1, 1), var(--expressive), cubic-bezier(0.4, 0, 0.9, 0.6);
 }
 /* The Preview peek — a HANDOFF like the header logos, never a crossfade:
    going in, the wheel clears in the first half of the fade window and the
@@ -2433,17 +2461,12 @@ body.cyl .dof-bottom { opacity: 0; }
   .chrome-bg, .subnav-rule {
     transition: opacity var(--fade) var(--expressive), translate var(--fade) var(--expressive);
   }
-  .caret {
-    transition: opacity var(--fade) var(--expressive), left var(--fade) var(--expressive),
-      translate var(--fade) var(--expressive);
-  }
   body.at-doc .links {
     transition: opacity var(--fade) var(--expressive), translate var(--fade) var(--expressive);
   }
   body.chrome-away .site-header,
   body.chrome-away .chrome-bg,
   body.chrome-away .subnav-rule,
-  body.chrome-away .caret,
   body.chrome-away.at-doc .links {
     translate: 0 calc(-1 * var(--subnav-bottom));
   }
@@ -2469,11 +2492,24 @@ body.cyl .dof-bottom { opacity: 0; }
 body.at-doc .links.traveling,
 body.at-home .links.traveling,
 .subnav-rule.traveling,
-.caret.traveling,
 .doc.traveling { transition: transform var(--travel) var(--expressive); }
 /* Each link's sideways FLIP (phones: grouped on home, spread on doc pages)
    rides the row's own travel. */
 .links.traveling a { transition: transform var(--travel) var(--expressive), font-weight 200ms var(--expressive); }
+/* Entering a page (chrome-in is only set on the way in), everything that
+   rides up takes the arrival curve: it starts with the clock's exit but slow,
+   so the page and the link row are still low while the home stage rises and
+   clears, and they cross where it stood only once it is gone. */
+body.chrome-in .links.traveling,
+body.chrome-in .subnav-rule.traveling,
+body.chrome-in .doc.traveling {
+  transition-duration: var(--arrive);
+  transition-timing-function: var(--arrive-ease);
+}
+body.chrome-in .links.traveling a {
+  transition-duration: var(--arrive), 200ms;
+  transition-timing-function: var(--arrive-ease), var(--expressive);
+}
 
 /* ─── LEARN hops on home ──────────────────────────────────────────────────── */
 /* An invitation: on home, English only, each letter of LEARN hops 10 up and
@@ -2497,8 +2533,7 @@ body.learned .hop { animation: none !important; } /* outranks the home rule abov
 }
 /* Leaving, the hairline drops out ahead of the row — down and gone before the
    eye can follow it across the page. Arriving it still rides in step. */
-.subnav-rule.traveling.leaving,
-.caret.traveling.leaving { transition-duration: calc(var(--travel) * 0.4); }
+.subnav-rule.traveling.leaving { transition-duration: calc(var(--travel) * 0.4); }
 
 /* Deep links and breakpoint jumps render their state without motion. */
 body.no-anim *, body.no-anim { transition: none !important; }
