@@ -180,12 +180,16 @@ export const supportFaq: { en: AboutBlock[]; cn: AboutBlock[] } = {
   en: [
     { text: 'Here are the questions we hear most often. If yours isn’t among them, email us at hello@myshiyun.com and we’ll get back to you soon.' },
     {
+      head: 'Is my birth information safe?',
+      text: 'Absolutely. Nothing is uploaded or transmitted when you enter your birth information. It stays only on your device and deleting the app removes it completely.',
+    },
+    {
       head: 'Why isn’t Shiyun on the App Store?',
       text: 'We tried, over several rounds of App Store review. Apple placed Shiyun in a category of apps it limits, alongside astrology and fortune-telling. We chose not to change what it is to get through review. The web app lets you use Shiyun on iPhone or Android without going through a store. Because iPhone limits what web apps can do, a few parts of the layout look slightly different from the original app. The top bar, for example, sits a little lower.',
     },
     {
       head: 'Why is my reading different from someone else’s?',
-      text: 'Every reading is computed against your own birth chart. The same day can sit well with one chart and poorly with another, so no two people should expect the same page.',
+      text: 'Every reading is computed against your own birth chart. The same day can sit well with one chart and poorly with another.',
     },
     {
       head: 'I didn’t enter my birth hour. Does that matter?',
@@ -196,16 +200,16 @@ export const supportFaq: { en: AboutBlock[]; cn: AboutBlock[] } = {
       text: 'No need to worry about it. Your chart is calculated from your birth date and hour, the time as it appears on your birth certificate, and that’s how almanacs have been read for everyday use. Shiyun doesn’t ask for your birth place, and your reading is complete without it.',
     },
     {
-      head: 'Is my birth information safe?',
-      text: 'Absolutely. Nothing is uploaded or transmitted when you enter your birth information. It stays only on your device and deleting the app removes it completely.',
-    },
-    {
       head: 'How do I change my birth information?',
       text: 'Open your profile page and tap Birthday in the menu.',
     },
   ],
   cn: [
     { text: '这里是大家最常问的问题。如果没有你想问的，欢迎发邮件至 hello@myshiyun.com，我们会尽快回复。' },
+    {
+      head: '我的出生信息安全吗？',
+      text: '你的出生信息只保存在本机，不上传、不联网。卸载应用即完全清除，无法恢复。',
+    },
     {
       head: '时运为什么没有上架 App Store？',
       text: '我们尝试过。时运历经数轮 App Store 审核，苹果最终将其归入限制上架的占卜类应用。我们不愿为过审改变它的本来面目，因此改以网页版发布。受 iPhone 对网页应用的限制，部分版式与原生应用略有不同，例如顶部栏位置稍低。',
@@ -225,10 +229,6 @@ export const supportFaq: { en: AboutBlock[]; cn: AboutBlock[] } = {
     {
       head: '如何修改出生信息？',
       text: '进入个人页，在菜单中点击「生日」即可重新填写。',
-    },
-    {
-      head: '我的出生信息安全吗？',
-      text: '你的出生信息只保存在本机，不上传、不联网。卸载应用即完全清除，无法恢复。',
     },
   ],
 };
