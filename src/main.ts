@@ -284,7 +284,7 @@ const TITLES: Record<Route, string> = {
   home: '时运 Shiyun',
   about: '时运 · About',
   learn: '时运 · Learn',
-  support: '时运 · Support',
+  support: '时运 · FAQ',
   privacy: '时运 · Privacy',
 };
 

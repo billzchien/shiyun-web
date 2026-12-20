@@ -48,7 +48,7 @@ export const privacyUpdatedCn = '更新日期: 2026年8月26日';
 
 /** Single-language mode — the top nav's labels per language (Figma CN/EN). */
 export const navLabels: Record<'en' | 'cn', Record<string, string>> = {
-  en: { about: 'About', learn: 'Learn', support: 'Support', privacy: 'Privacy' },
+  en: { about: 'About', learn: 'Learn', support: 'FAQ', privacy: 'Privacy' },
   cn: { about: '故事', learn: '学习', support: '帮助', privacy: '隐私' },
 };
 
@@ -236,7 +236,7 @@ export const supportFaq: { en: AboutBlock[]; cn: AboutBlock[] } = {
     },
     {
       head: '如何反馈意见？',
-      text: '我们很期待收到您的来信！发邮件到 hello@myshiyun.com，无论是使用感受、没看明白的地方，还是想让时运新增的功能，都可以告诉我们。',
+      text: '我们很期待收到你的来信！发邮件到 hello@myshiyun.com，无论是使用感受、没看明白的地方，还是想让时运新增的功能，都可以告诉我们。',
     },
   ],
 };
