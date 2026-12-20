@@ -411,6 +411,14 @@ function flipLinks() {
   const items = [...links.querySelectorAll<HTMLElement>('a')];
   const xs = items.map((a) => a.getBoundingClientRect().left);
   const entering = body.classList.contains('at-home');
+  /**
+   * The row's slot rules transition its padding and top on their own (for the
+   * condense). Left on through the toggle, the measurement below caught the
+   * padding mid-transition, and adding `traveling` then cancelled it — the row
+   * SNAPPED by the difference (21px on desktop) before riding. Off while it
+   * is measured, so the offset matches what is drawn.
+   */
+  links.classList.add('flipping');
   body.classList.toggle('at-doc');
   body.classList.toggle('at-home');
   const after = links.firstElementChild!.getBoundingClientRect().top;
@@ -429,6 +437,7 @@ function flipLinks() {
    */
   if (entering) for (const el of riders) el.style.transform = `translateY(${shift}px)`;
   links.getBoundingClientRect(); // commit the offset before transitioning off it
+  links.classList.remove('flipping');
 
   for (const el of [links, ...riders]) el.classList.add('traveling');
   if (!entering) for (const el of riders) el.classList.add('leaving');

@@ -2493,6 +2493,9 @@ body.at-doc .links.traveling,
 body.at-home .links.traveling,
 .subnav-rule.traveling,
 .doc.traveling { transition: transform var(--travel) var(--expressive); }
+/* Measuring for the flip (see flipLinks): the row holds still, no slot
+   transitions, so what is measured is what is drawn. */
+.links.flipping, .links.flipping a { transition: none !important; }
 /* Each link's sideways FLIP (phones: grouped on home, spread on doc pages)
    rides the row's own travel. */
 .links.traveling a { transition: transform var(--travel) var(--expressive), font-weight 200ms var(--expressive); }
