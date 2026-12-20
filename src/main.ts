@@ -304,6 +304,8 @@ let lang: Lang = (() => {
 })();
 
 const langToggle = document.getElementById('langToggle')!;
+const langGlyph = document.createElement('span');
+langToggle.replaceChildren(langGlyph);
 
 /** Everything the language touches outside the doc body: the body class the
  *  CSS hides columns by, the nav labels, the section rail, the toggle glyph. */
@@ -322,15 +324,22 @@ function applyLang() {
       a.removeAttribute('aria-label');
     }
   });
-  // The toggle names the OTHER language, in that language's own face.
-  langToggle.textContent = lang === 'en' ? '中' : 'EN';
+  // The toggle names the OTHER language, in that language's own face. The
+  // glyph sits in its own span so the swap can blur it without the circle.
+  langGlyph.textContent = lang === 'en' ? '中' : 'EN';
   langToggle.classList.toggle('en', lang === 'cn');
   langToggle.setAttribute('aria-label', lang === 'en' ? '切换到中文' : 'Switch to English');
   buildSectionNav();
   placeCaret(current);
 }
 
-/** Same beat as a doc→doc swap: the column fades, flips language, returns. */
+/**
+ * Everything the language changes blurs out, flips, and blurs back in on one
+ * beat: the page, the four nav labels, the section rail and the toggle's
+ * glyph (not its circle). Each target is a stable node — applyLang rewrites
+ * their contents, never the nodes — so one animation spans the swap.
+ */
+const SWAP_BLUR = 'blur(8px)';
 function setLang(next: Lang) {
   if (next === lang) return;
   lang = next;
@@ -338,14 +347,25 @@ function setLang(next: Lang) {
     localStorage.setItem(LANG_KEY, next);
   } catch {}
   const g = ++gen;
-  docBody.style.opacity = '0';
-  window.setTimeout(() => {
-    if (g !== gen) return;
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hidden = { opacity: 0, filter: calm ? 'none' : SWAP_BLUR };
+  const shown = { opacity: 1, filter: 'none' };
+  const targets: Element[] = [docBody, sectionNavInner, langGlyph, ...links.querySelectorAll('a[data-route]')];
+  const outs = targets.map((el) =>
+    el.animate([shown, hidden], { duration: FADE, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' }),
+  );
+  outs[0].finished.then(() => {
+    // The language flips either way; only the return waits on an
+    // uninterrupted swap (a route change mid-swap renders its own page).
     applyLang();
     cylinder.measure();
     spySections();
-    docBody.style.opacity = '1';
-  }, FADE);
+    for (const a of outs) a.cancel();
+    if (g !== gen) return;
+    for (const el of targets) {
+      el.animate([hidden, shown], { duration: FADE, easing: 'cubic-bezier(0, 0, 0.2, 1)', fill: 'backwards' });
+    }
+  }, () => {});
 }
 
 langToggle.addEventListener('click', () => setLang(lang === 'en' ? 'cn' : 'en'));
