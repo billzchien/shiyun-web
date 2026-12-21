@@ -500,7 +500,7 @@ html.intro #links a { opacity: 0; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: max(8px, 1.333cqw);
+  gap: max(6px, 1cqw); /* 6px at the usual wheel size, growing with it like the type */
   text-align: center;
   color: var(--text);
   white-space: nowrap;
@@ -569,6 +569,10 @@ body.lang-en .cta .cn,
 body.lang-cn .cta .en { display: none; }
 .cta { gap: 12px; }
 .cta-icon { width: 24px; height: 24px; flex: none; }
+/* The icons' 2px bars, thickened toward the 22px label's stem (about 2.8px)
+   but a touch lighter: a 0.5px outline (0.25 each side) makes them 2.5px.
+   Sharp joins keep the play triangle's corners crisp. */
+.cta-icon path { stroke: currentColor; stroke-width: 0.5px; stroke-linejoin: miter; }
 .cta .cn { font-weight: 600; font-size: 21px; line-height: 25px; }
 .cta .en {
   font-weight: 600;
@@ -2601,6 +2605,7 @@ body.no-anim *, body.no-anim { transition: none !important; }
   .cta .en { font-size: 16px; line-height: 16px; letter-spacing: -0.2px; }
   .cta { gap: 10px; }
   .cta-icon { width: 20px; height: 20px; }
+  .cta-icon path { stroke-width: 0; } /* 16px labels: the plain bars match */
 }
 
 /* Tablet has the room to let the pair breathe wider than the phone's 40. */

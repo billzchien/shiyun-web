@@ -5,7 +5,9 @@
  *
  * Geometry mirrors the Figma desktop frame (562 box): ring radius 279.5 with a
  * 3-wide butt-capped stroke (read off the exported ring SVG, not the bbox),
- * each arc spanning 27.5° centred on its hour; characters ride a 246 radius.
+ * each arc centred on its hour; characters ride a 246 radius. Neighbouring
+ * arcs sit ARC_GAP apart along the ring, the app's segment gap (4pt in its
+ * ElementWheel), rather than the Figma frame's wider 2.5° (about 12).
  * Everything is drawn in that 562 viewBox / percent space so the wheel scales
  * with its container.
  */
@@ -16,7 +18,9 @@ const BOX = 562;
 const C = 281;
 const RING_R = 279.5;
 const STROKE = 3;
-const ARC_SPAN = 27.5;
+/** Space between two neighbouring arcs, measured along the ring. */
+const ARC_GAP = 4;
+const ARC_SPAN = 30 - (ARC_GAP * 180) / (Math.PI * RING_R); // ≈ 29.18°
 const CHAR_R = 246;
 /** How soft a clock digit goes as it rolls past the crop: sharp in the slot,
  *  blurred at the edge (scales with the type). */
