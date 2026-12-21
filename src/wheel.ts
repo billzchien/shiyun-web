@@ -9,7 +9,8 @@
  * Everything is drawn in that 562 viewBox / percent space so the wheel scales
  * with its container.
  */
-import { BRANCHES, BRANCH_ANIMAL, ELEMENT_COLOR, ELEMENT_HEX_LIGHT, hourElement, shichenOf } from './tables';
+import { BRANCHES, BRANCH_ANIMAL, ELEMENT_COLOR, hourElement, shichenOf } from './tables';
+import { cityCn } from './cities';
 
 const BOX = 562;
 const C = 281;
@@ -113,7 +114,7 @@ export class HourWheel {
     this.timeEl = document.createElement('div');
     this.timeEl.className = 'time en';
     this.cityEl = document.createElement('div');
-    this.cityEl.className = 'city en';
+    this.cityEl.className = 'city';
     clock.append(this.timeEl, this.cityEl);
     root.appendChild(clock);
 
@@ -128,7 +129,15 @@ export class HourWheel {
       this.chars.push(el);
     }
 
-    this.cityEl.textContent = cityFromTimezone();
+    // Both languages, one shown by body.lang-* (the links row's language tab).
+    const { en, cn } = cityFromTimezone();
+    const enEl = document.createElement('span');
+    enEl.className = 'en';
+    enEl.textContent = en;
+    const cnEl = document.createElement('span');
+    cnEl.className = 'cn';
+    cnEl.textContent = cn;
+    this.cityEl.replaceChildren(enEl, cnEl);
     // Appearance flips (the system's auto light/dark at dusk): repaint the
     // sign in the other cut. Clearing shownAnimal makes the next update load it.
     darkMode.addEventListener('change', () => {
@@ -308,7 +317,6 @@ export class HourWheel {
     this.shownAccent = accent;
 
     document.documentElement.style.setProperty('--accent', accent);
-    document.documentElement.style.setProperty('--accent-fixed', ELEMENT_HEX_LIGHT[element]);
 
     // Color tells time, as on the app's live Hour tab: arcs from 子 up to the
     // hour before wear the accent, the hours ahead stay muted, and the current
@@ -334,10 +342,11 @@ export class HourWheel {
 
 /**
  * The clock's place label: the representative city of the visitor's timezone
- * (America/New_York → "New York"). Read locally — nothing leaves the device.
+ * (America/New_York → "New York" / 纽约). Read locally — nothing leaves the
+ * device. Chinese comes from a short-name table (cities.ts).
  */
-function cityFromTimezone(): string {
+function cityFromTimezone(): { en: string; cn: string } {
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone ?? '';
-  const city = tz.split('/').pop() ?? '';
-  return city.replace(/_/g, ' ') || 'Local time';
+  const key = tz.split('/').pop() ?? '';
+  return { en: key.replace(/_/g, ' ') || 'Local time', cn: cityCn(key) };
 }

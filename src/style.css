@@ -17,10 +17,9 @@
 @property --el-metal { syntax: '<color>'; inherits: true; initial-value: #866132; }
 @property --el-water { syntax: '<color>'; inherits: true; initial-value: #001f90; }
 @property --accent { syntax: '<color>'; inherits: true; initial-value: #001f90; }
-@property --accent-fixed { syntax: '<color>'; inherits: true; initial-value: #001f90; }
 @property --focus { syntax: '<color>'; inherits: true; initial-value: #cb2308; }
 html.tokens-live {
-  transition: --bg 600ms var(--expressive), --text 600ms var(--expressive), --text-secondary 600ms var(--expressive), --text-inverse 600ms var(--expressive), --shape-low 600ms var(--expressive), --shape-lowest 600ms var(--expressive), --shape-medium 600ms var(--expressive), --card 600ms var(--expressive), --el-wood 600ms var(--expressive), --el-fire 600ms var(--expressive), --el-earth 600ms var(--expressive), --el-metal 600ms var(--expressive), --el-water 600ms var(--expressive), --accent 600ms var(--expressive), --accent-fixed 600ms var(--expressive), --focus 600ms var(--expressive);
+  transition: --bg 600ms var(--expressive), --text 600ms var(--expressive), --text-secondary 600ms var(--expressive), --text-inverse 600ms var(--expressive), --shape-low 600ms var(--expressive), --shape-lowest 600ms var(--expressive), --shape-medium 600ms var(--expressive), --card 600ms var(--expressive), --el-wood 600ms var(--expressive), --el-fire 600ms var(--expressive), --el-earth 600ms var(--expressive), --el-metal 600ms var(--expressive), --el-water 600ms var(--expressive), --accent 600ms var(--expressive), --focus 600ms var(--expressive);
 }
 @media (prefers-reduced-motion: reduce) {
   html.tokens-live { transition: none; }
@@ -48,9 +47,6 @@ html.tokens-live {
   --el-metal: #866132;
   --el-water: #001f90;
   --accent: var(--el-water); /* set per current hour's element by JS */
-  /* The same hour's LIGHT color in both modes (also set by JS), for the Get
-     app QR overlay, which keeps one look. */
-  --accent-fixed: #001f90;
   --focus: var(--el-fire); /* the CTAs' keyboard focus ring */
 
   --expressive: cubic-bezier(0.4, 0, 0, 1);
@@ -208,8 +204,12 @@ body.pulling { overflow: hidden; }
     height var(--fade) var(--expressive), top var(--fade) var(--expressive),
     translate calc(var(--fade) / 2) var(--expressive);
 }
-/* Over the Get app circle the logotype stays, in inverse. */
+/* Over the Get app circle the logotype stays, in the accent's inverse ink:
+   cream on the deep light-mode colours, near-black on the paler dark ones. */
 body.qr-open .logotype { filter: brightness(0) invert(1); }
+@media (prefers-color-scheme: dark) {
+  body.qr-open .logotype { filter: brightness(0); }
+}
 .logotype { transition-delay: calc(var(--fade) / 2); } /* returning: in after mark leaves */
 /* The doc chrome (mark, 中, Get app) drops in from above as it fades in when
    a page opens from home, and lifts away the same way on return: 12px on
@@ -290,49 +290,6 @@ body.veiled .pill {
 @media (hover: hover) { .pill:hover { transform: scale(1.1); } }
 .pill:active { transform: scale(0.92); transition-duration: 150ms; }
 
-/* The language circle — the pill's quiet sibling, 8px to its left. It names
-   the OTHER language (中 / EN), so doc pages read in one language at a time.
-   Same enter/leave choreography as the pill. The pill's width follows its
-   copy, so main.ts measures it into --pill-w once the fonts are in. */
-.lang-toggle {
-  pointer-events: auto;
-  position: absolute;
-  right: calc(var(--chrome-edge) + var(--pill-w, 93px) + 8px); /* steps left of the pill */
-  top: var(--chrome-top);
-  width: var(--chrome-size);
-  height: var(--chrome-size);
-  padding: 0;
-  border: none;
-  border-radius: 999px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--shape-lowest);
-  color: var(--text);
-  font-family: inherit;
-  font-weight: 600;
-  font-size: 16px;
-  line-height: 16px;
-  cursor: pointer;
-  opacity: 0;
-  scale: 0.9;
-  translate: 0 calc(-1 * var(--chrome-drop));
-  visibility: hidden;
-  transition: opacity var(--fade) var(--expressive), scale var(--fade) var(--expressive),
-    translate var(--fade) var(--expressive),
-    visibility 0s var(--fade), transform 350ms cubic-bezier(0.34, 1.56, 0.64, 1),
-    width var(--fade) var(--expressive), height var(--fade) var(--expressive),
-    top var(--fade) var(--expressive);
-}
-.lang-toggle.en { letter-spacing: -0.2px; }
-/* While the Get app pill is hidden (app-soon) the toggle holds its corner. */
-body.app-soon .lang-toggle { right: var(--chrome-edge); }
-body.veiled .lang-toggle {
-  opacity: 1; scale: 1; translate: none; visibility: visible;
-  transition-delay: var(--handoff), var(--handoff), var(--handoff), 0s, 0s, 0s, 0s, 0s;
-}
-@media (hover: hover) { .lang-toggle:hover { transform: scale(1.1); } }
-.lang-toggle:active { transform: scale(0.92); transition-duration: 150ms; }
 
 /* ─── Single-language docs: body.lang-en / body.lang-cn hide the other column.
    Scoped to doc-only classes, so home stays bilingual. ─── */
@@ -567,6 +524,12 @@ html.intro #links a { opacity: 0; }
 }
 .clock .digit .face.next { position: absolute; inset: 0.3em 0.4em; }
 .clock .city { font-weight: 600; font-size: max(16px, 2.667cqw); line-height: 1; letter-spacing: -0.2px; }
+/* The place follows the site's language: Bricolage for English, the body's
+   CN face for the short Chinese name (cities.ts). */
+.clock .city .en { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
+.clock .city .cn { letter-spacing: 0; }
+body.lang-en .clock .city .cn,
+body.lang-cn .clock .city .en { display: none; }
 
 /* ─── CTAs ─────────────────────────────────────────────────────────────────── */
 .ctas { position: absolute; inset: 0; pointer-events: none; }
@@ -600,6 +563,12 @@ html.intro #links a { opacity: 0; }
   background: var(--accent);
   color: var(--text-inverse);
 }
+/* One language at a time, like the doc pages: the label follows the site's
+   language (the links row's last tab), under the icon. */
+body.lang-en .cta .cn,
+body.lang-cn .cta .en { display: none; }
+.cta { gap: 12px; }
+.cta-icon { width: 24px; height: 24px; flex: none; }
 .cta .cn { font-weight: 600; font-size: 21px; line-height: 25px; }
 .cta .en {
   font-weight: 600;
@@ -910,7 +879,9 @@ body.app-soon .cta.getapp { background: var(--shape-lowest); color: var(--text);
   position: absolute;
   border-radius: 99999px;
   overflow: hidden;
-  background: var(--accent-fixed);
+  /* The hour's accent in the current mode: the circle grows out of the Get
+     app button in the same colour, light or dark. */
+  background: var(--accent);
   opacity: 0;
   scale: 0.97;
   transition:
@@ -947,7 +918,9 @@ body.app-soon .cta.getapp { background: var(--shape-lowest); color: var(--text);
   opacity: 0;
   transition: opacity calc(var(--fade) / 2) var(--expressive);
 }
-/* Caption under the card (60px of air), white, CN over EN. Stacked like the
+/* Caption under the card (60px of air), in the ink the Get app button's own
+   label wears on the accent (cream on light-mode colours, near-black on the
+   paler dark-mode ones), CN over EN. Stacked like the
    QRs; it only arrives with the expanded state. */
 .qr-caption {
   position: absolute;
@@ -959,7 +932,7 @@ body.app-soon .cta.getapp { background: var(--shape-lowest); color: var(--text);
   flex-direction: column;
   align-items: center;
   font-size: 14px;
-  color: #fffcf9;
+  color: var(--text-inverse);
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
@@ -1002,7 +975,7 @@ body.app-soon .cta.getapp { background: var(--shape-lowest); color: var(--text);
   width: calc(50% - 2px);
   height: 44px;
   border-radius: 999px;
-  background: var(--accent-fixed);
+  background: var(--accent);
   transition: translate var(--travel) var(--expressive);
 }
 .qr-layer[data-target='testflight'] .qr-thumb { translate: 100% 0; }
@@ -1020,7 +993,10 @@ body.app-soon .cta.getapp { background: var(--shape-lowest); color: var(--text);
   line-height: 16px;
   cursor: pointer;
 }
-.qr-switch button[aria-pressed='true'] { cursor: default; }
+.qr-switch button { transition: color var(--travel) var(--expressive); }
+/* The chosen label sits on the accent thumb: the button's own inverse ink.
+   The other stays cream on the dark glass. */
+.qr-switch button[aria-pressed='true'] { cursor: default; color: var(--text-inverse); }
 .qr-close {
   right: 40px;
   width: 48px;
@@ -1034,6 +1010,13 @@ body.app-soon .cta.getapp { background: var(--shape-lowest); color: var(--text);
   display: grid;
   place-items: center;
   cursor: pointer;
+}
+/* Dark mode's accents are pale, so the glass flips to a white base and
+   everything on it takes the dark ink, like the Get app button's label. */
+@media (prefers-color-scheme: dark) {
+  .qr-switch { background: rgb(255 255 255 / 0.3); }
+  .qr-close { background: rgb(255 255 255 / 0.3); }
+  .qr-switch button, .qr-close { color: var(--text-inverse); }
 }
 @media (hover: hover) { .qr-close:hover { transform: scale(1.1); } }
 .qr-close:active { transform: scale(0.92); transition-duration: 150ms; }
@@ -1053,7 +1036,7 @@ body.app-soon .cta.getapp { background: var(--shape-lowest); color: var(--text);
   right: 0;
   margin-inline: auto;
   bottom: 0;
-  width: min(360px, 100%);
+  width: min(440px, 100%); /* five tabs: the four pages and the language */
   transition: opacity var(--fade) var(--expressive);
   display: flex;
   align-items: center;
@@ -2613,6 +2596,8 @@ body.no-anim *, body.no-anim { transition: none !important; }
   .cta.preview:active, .cta.getapp:active { transform: scale(0.9); }
   .cta .cn { font-size: 16px; line-height: 19px; }
   .cta .en { font-size: 16px; line-height: 16px; letter-spacing: -0.2px; }
+  .cta { gap: 10px; }
+  .cta-icon { width: 20px; height: 20px; }
 }
 
 /* Tablet has the room to let the pair breathe wider than the phone's 40. */

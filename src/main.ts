@@ -77,15 +77,7 @@ if (APP_LIVE) {
 initPreview(document.querySelector<HTMLElement>('.cta.preview')!, wheelEl, openGetApp);
 
 // The doc pages' header pill: come home, then raise the QR.
-/** The language toggle sits a fixed 8px left of the pill, whatever the pill's
- *  copy measures — read once the fonts are in, and again on resize. */
 const getAppPill = document.getElementById('getAppPill')!;
-function placeToggle() {
-  body.style.setProperty('--pill-w', `${getAppPill.offsetWidth}px`);
-}
-placeToggle();
-document.fonts.ready.then(placeToggle);
-window.addEventListener('resize', placeToggle);
 
 getAppPill.addEventListener('click', (e) => {
   e.preventDefault();
@@ -289,7 +281,7 @@ const TITLES: Record<Route, string> = {
 };
 
 // ─── Language ────────────────────────────────────────────────────────────────
-// Doc pages read in ONE language; the header's circle toggles it. First visit
+// Doc pages read in ONE language; the links row's last tab toggles it. First visit
 // follows the browser, after that the choice sticks. Home stays bilingual.
 
 type Lang = 'en' | 'cn';
@@ -303,9 +295,7 @@ let lang: Lang = (() => {
   return /^zh/i.test(navigator.language) ? 'cn' : 'en';
 })();
 
-const langToggle = document.getElementById('langToggle')!;
-const langGlyph = document.createElement('span');
-langToggle.replaceChildren(langGlyph);
+const langTab = document.getElementById('langTab')!;
 
 /** Everything the language touches outside the doc body: the body class the
  *  CSS hides columns by, the nav labels, the section rail, the toggle glyph. */
@@ -324,11 +314,11 @@ function applyLang() {
       a.removeAttribute('aria-label');
     }
   });
-  // The toggle names the OTHER language, in that language's own face. The
-  // glyph sits in its own span so the swap can blur it without the circle.
-  langGlyph.textContent = lang === 'en' ? '中' : 'EN';
-  langToggle.classList.toggle('en', lang === 'cn');
-  langToggle.setAttribute('aria-label', lang === 'en' ? '切换到中文' : 'Switch to English');
+  // The tab names the OTHER language, in that language's own face.
+  langTab.textContent = lang === 'en' ? '中文' : 'English';
+  langTab.classList.toggle('en', lang === 'cn');
+  langTab.setAttribute('lang', lang === 'en' ? 'zh-Hans' : 'en');
+  langTab.setAttribute('aria-label', lang === 'en' ? '切换到中文' : 'Switch to English');
   buildSectionNav();
   placeCaret(current);
 }
@@ -350,7 +340,7 @@ function setLang(next: Lang) {
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hidden = { opacity: 0, filter: calm ? 'none' : SWAP_BLUR };
   const shown = { opacity: 1, filter: 'none' };
-  const targets: Element[] = [docBody, sectionNavInner, langGlyph, ...links.querySelectorAll('a[data-route]')];
+  const targets: Element[] = [docBody, sectionNavInner, langTab, ...links.querySelectorAll('a[data-route]'), ...document.querySelectorAll('.home .cta > span'), ...document.querySelectorAll('.clock .city > span')];
   const outs = targets.map((el) =>
     el.animate([shown, hidden], { duration: FADE, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' }),
   );
@@ -368,7 +358,10 @@ function setLang(next: Lang) {
   }, () => {});
 }
 
-langToggle.addEventListener('click', () => setLang(lang === 'en' ? 'cn' : 'en'));
+langTab.addEventListener('click', (e) => {
+  e.preventDefault();
+  setLang(lang === 'en' ? 'cn' : 'en');
+});
 
 /** The header circles (and the logo link) only exist for the keyboard and
  *  screen readers while they are on screen (body.veiled, the doc pages); on
@@ -390,7 +383,7 @@ function syncHeaderFocus() {
       el.removeAttribute('tabindex');
     }
   }
-  for (const el of [langToggle, getAppPill]) {
+  for (const el of [getAppPill]) {
     if (shown) {
       el.removeAttribute('aria-hidden');
       el.removeAttribute('tabindex');

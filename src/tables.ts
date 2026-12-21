@@ -51,17 +51,6 @@ export const ELEMENT_COLOR: Record<Element, string> = {
   Water: 'var(--el-water)',
 };
 
-/** The light-mode elemental hexes, for the one surface that keeps a single
- *  look in both modes: the Get app QR overlay, whose cream type and white
- *  logo need the deep colors (the app pins its find-day flow the same way). */
-export const ELEMENT_HEX_LIGHT: Record<Element, string> = {
-  Wood: '#23680c',
-  Fire: '#cb2308',
-  Earth: '#692d25',
-  Metal: '#866132',
-  Water: '#001f90',
-};
-
 /** Current 时辰 index (子=0 … 亥=11): 23:00–00:59 is 子, and so on. */
 export function shichenOf(date: Date): number {
   return Math.floor(((date.getHours() + 1) % 24) / 2);
