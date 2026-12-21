@@ -149,9 +149,9 @@ export class HourWheel {
   }
 
   /**
-   * Odometer clock: each character sits in its own clipped slot, and a digit
-   * that changes rolls up — the old one slides out the top as the new one
-   * rises from below. Only changed digits move; colons never do. The slots
+   * Clock digits: each character sits in its own slot, and a digit that
+   * changes swaps in place — the old one scales down and fades out from its
+   * centre as the new one scales up and fades in. Only changed digits move; colons never do. The slots
    * are rebuilt only when the text's length changes (9:59 → 10:00).
    */
   private slots: HTMLElement[] = [];
@@ -188,19 +188,21 @@ export class HourWheel {
       next.className = 'face next';
       next.textContent = ch;
       slot.appendChild(next);
+      // Both faces scale about their own centre: the old one shrinks and
+      // fades out as the new one grows into place and fades in.
       const timing = { duration: 450, easing: 'cubic-bezier(0.4, 0, 0, 1)' };
       cur.animate(
         [
-          { transform: 'translateY(0)', filter: 'blur(0)' },
-          { transform: 'translateY(calc(-100% - 0.3em))', filter: `blur(${BLUR})` },
+          { transform: 'scale(1)', opacity: 1, filter: 'blur(0)' },
+          { transform: 'scale(0.5)', opacity: 0, filter: `blur(${BLUR})` },
         ],
         timing,
       ).onfinish =
         () => cur.remove();
       next.animate(
         [
-          { transform: 'translateY(calc(100% + 0.3em))', filter: `blur(${BLUR})` },
-          { transform: 'translateY(0)', filter: 'blur(0)' },
+          { transform: 'scale(0.5)', opacity: 0, filter: `blur(${BLUR})` },
+          { transform: 'scale(1)', opacity: 1, filter: 'blur(0)' },
         ],
         timing,
       ).onfinish =
