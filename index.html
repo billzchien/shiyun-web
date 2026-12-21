@@ -43,7 +43,7 @@
         <img class="logotype" src="./assets/logo/shiyun-logotype.svg" alt="时运 Shiyun" />
         <img class="mark" src="./assets/logo/mark.svg" alt="" />
       </a>
-      <a class="pill en" id="getAppPill" href="#" aria-hidden="true" tabindex="-1">Get app</a>
+      <a class="pill en" id="getAppPill" role="button" aria-hidden="true" tabindex="-1">Get app</a>
     </header>
     <!-- The caret lives INSIDE the rule, so it rides the hairline's own
          movement — two parallel animations could fall a frame apart. -->
@@ -59,12 +59,12 @@
       <div class="ctas" id="ctas">
         <!-- Icon above, label in the site's ONE current language (the other
              span hides by body.lang-*); icons drawn in the app's 24px style. -->
-        <a class="cta preview" href="#">
+        <a class="cta preview" role="button" tabindex="0">
           <svg class="cta-icon" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 3.5V20.5L20.5 12L6 3.5Z" fill="currentColor"/></svg>
           <span class="cn">浏览</span>
           <span class="en">Preview</span>
         </a>
-        <a class="cta getapp" href="#">
+        <a class="cta getapp" role="button" tabindex="0">
           <svg class="cta-icon" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path transform="translate(0 -4)" d="M12.9795 16.9062C13.4542 16.3173 14.0084 15.6811 14.626 15.0635C15.6722 14.0173 16.8798 13.0435 17.8135 12.3379C18.2828 11.9832 18.6884 11.6921 18.9775 11.4893C19.122 11.3879 19.2381 11.3086 19.3184 11.2539C19.3583 11.2267 19.3895 11.205 19.4111 11.1904C19.4218 11.1832 19.4306 11.1778 19.4365 11.1738C19.4394 11.1719 19.4434 11.1689 19.4434 11.1689L19.4453 11.168L19.4463 11.167L20.5537 12.833L20.5527 12.834C20.5527 12.834 20.55 12.8355 20.5479 12.8369C20.5435 12.8398 20.5365 12.8445 20.5273 12.8506C20.5089 12.863 20.4808 12.8814 20.4443 12.9062C20.371 12.9562 20.2626 13.0311 20.126 13.127C19.8526 13.3187 19.4666 13.5957 19.0195 13.9336C18.12 14.6134 16.9937 15.5249 16.04 16.4785C15.0896 17.429 14.2911 18.4417 13.7275 19.2217C13.4468 19.6102 13.2267 19.9375 13.0781 20.166C13.0039 20.2802 12.9472 20.3692 12.9102 20.4287C12.8916 20.4585 12.8779 20.4808 12.8691 20.4951C12.8648 20.5022 12.8622 20.5077 12.8604 20.5107L12.8584 20.5137H11.1416L11.1396 20.5107C11.1378 20.5077 11.1352 20.5022 11.1309 20.4951C11.1221 20.4808 11.1084 20.4585 11.0898 20.4287C11.0528 20.3692 10.9961 20.2802 10.9219 20.166C10.7733 19.9375 10.5532 19.6102 10.2725 19.2217C9.70886 18.4417 8.91039 17.429 7.95996 16.4785C7.00634 15.5249 5.87999 14.6134 4.98047 13.9336C4.53339 13.5957 4.14738 13.3187 3.87402 13.127C3.73743 13.0311 3.62902 12.9562 3.55566 12.9062C3.51917 12.8814 3.49106 12.863 3.47266 12.8506C3.46355 12.8445 3.45648 12.8398 3.45215 12.8369C3.44999 12.8355 3.44727 12.834 3.44727 12.834L3.44629 12.833L4.55371 11.167L4.55469 11.168L4.55664 11.1689C4.55664 11.1689 4.56063 11.1719 4.56348 11.1738C4.56936 11.1778 4.57818 11.1832 4.58887 11.1904C4.6105 11.205 4.64167 11.2267 4.68164 11.2539C4.76192 11.3086 4.87797 11.3879 5.02246 11.4893C5.31157 11.6921 5.71724 11.9832 6.18652 12.3379C7.12024 13.0435 8.32782 14.0173 9.37402 15.0635C9.9741 15.6636 10.5139 16.2816 10.9795 16.8564V6H12.9795V16.9062Z" fill="currentColor"/><path d="M21 21H3V19H21V21Z" fill="currentColor"/></svg>
           <span class="cn">下载</span>
           <span class="en">Get app</span>
@@ -97,7 +97,7 @@
       <a class="en" href="./privacy" data-route="privacy">Privacy</a>
       <!-- The language tab names the OTHER language, in that language's own
            face (中文 / English); it flips the whole site. -->
-      <a class="lang-tab" id="langTab" href="#" role="button">中文</a>
+      <a class="lang-tab" id="langTab" role="button" tabindex="0">中文</a>
     </nav>
 
     <script type="module" src="./src/main.ts"></script>

@@ -358,6 +358,15 @@ function setLang(next: Lang) {
   }, () => {});
 }
 
+// Action links have no href (no status-bar URL on hover), so Enter and Space
+// press them the way a link or button would.
+document.addEventListener('keydown', (e) => {
+  const t = e.target as HTMLElement;
+  if ((e.key === 'Enter' || e.key === ' ') && t.matches?.("a[role='button']:not([href])")) {
+    e.preventDefault();
+    t.click();
+  }
+});
 langTab.addEventListener('click', (e) => {
   e.preventDefault();
   setLang(lang === 'en' ? 'cn' : 'en');

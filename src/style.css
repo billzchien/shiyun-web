@@ -1044,6 +1044,9 @@ body.app-soon .cta.getapp { background: var(--shape-lowest); color: var(--text);
   padding: 40px 20px 32px;
   z-index: 28;
 }
+/* Action links carry no href, so the browser shows no "myshiyun.com/#" in
+   its status bar on hover; they keep the pointer and take keys (main.ts). */
+a[role='button']:not([href]) { cursor: pointer; }
 .links a {
   flex: 1;
   min-width: 1px;
